@@ -210,7 +210,8 @@ function parseAr(text, dict) {
   };
   const num = w => /^\d+$/.test(w || '') ? +w : +AR_NUM.get(bare(w || '')) || 0;
   const thing = (j, definite) => {
-    let count = 0; while (AR_FILL.has(t[j])) j++;
+    const mine = k => { const n = AR_FILL.has(t[k]) && named(k); return n && /^my:/.test(n.picture) && n; };   // his own picture may be called "صورة الفريق"
+    let count = 0; while (AR_FILL.has(t[j]) && !mine(j)) j++;
     if (num(t[j])) count = Math.min(12, num(t[j++]));
     const n = named(j, definite); if (!n) return null;
     let color = null, size = 1, pos, end = n.end;
@@ -241,7 +242,7 @@ function parseAr(text, dict) {
       if (n && (asked || next === 'رقم')) { push({op: 'slide', to: n}, j + 1); continue; }
       if (asked && ['عن','حول'].includes(next) && t[i + 2]) { const r = t.slice(i + 2, i + 7); push({op: 'find', words: r}, i + 2 + r.length); continue; }
     }
-    if (['اخف','اخفي','اظهر','اظهري'].includes(w) && ['الكلمات','الكلام','النص'].includes(next)) { push({op: 'words', on: w.startsWith('اظ')}, i + 2); continue; }
+    if (['اخف','اخفي','وقف','سكر','طف','طفي','شيل','اظهر','اظهري','رجع','رجعوا','شغل','طلع'].includes(w) && ['الكلمات','الكلام','النص','الكتابه'].includes(next)) { push({op: 'words', on: /^(اظ|رج|شغ|طلع)/.test(w)}, i + 2); continue; }
     if ((m = AR_ERASE.exec(w))) {
       if (m[1]) { push({op: 'remove', target: 'last'}, i + 1); continue; }
       if (AR_ALL.has(next)) { push({op: 'clear'}, next === 'كل' && t[i + 2] ? i + 3 : i + 2); continue; }
@@ -266,7 +267,7 @@ function parseAr(text, dict) {
       }
     }
     if (/^هال../.test(next || '') && AR_DRAW.has(w)) { const keep = t[i + 1]; t[i + 1] = keep.slice(1); if (!named(i + 1)) t[i + 1] = keep; }   // شوفوا هالأسد
-    const r = AR_DRAW.has(w) || (w === 'نشوف' && AR_LETS.has(t[i - 1])) ? thing(i + 1) : AR_THIS.has(w) ? thing(i + 1, false) : null;
+    const r = AR_DRAW.has(w) || (w === 'نشوف' && AR_LETS.has(t[i - 1])) ? thing(i + 1) : AR_THIS.has(w) ? thing(['هو','هي'].includes(next) ? i + 2 : i + 1, false) : null;
     if (r) {
       push(r.cmd, r.end);
       // تفاحة وموزة

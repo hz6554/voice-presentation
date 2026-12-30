@@ -1,35 +1,35 @@
 // Screens, microphone, stage and saving. The language rules are in talk.js and the file readers in pptx.js.
 {
-const VERSION = 'v6';
+const VERSION = 'v7';
 const LINK = '';
 const $ = id => document.getElementById(id);
 const W = {
-  ar: {title:'العرض الصوتي', install:'تثبيت البرنامج', prepH:'جهّز قبل العرض (اختياري)', extraH:'المزيد من الخيارات', textH:'آيات وأحاديث ونصوص', textP:'اكتب النص أو الصقه كما تريده أن يظهر تماماً، أو أضف صورته. راجعه جيداً، فالبرنامج يعرضه كما هو ولا يصححه.', textQ:'يظهر النص عندما تقول اسمه، مثل «آية الصبر»، أو عندما تبدأ بقراءته. إذا لم أكن متأكداً فلا يظهر شيء. وأثناء القراءة لا تظهر الكلمات التي أسمعها، حتى لا يظهر خطأ في آية أو حديث.', textB:'إضافة نص', textI:'إضافة صورة نص', textN:'الاسم، مثل: آية الصبر', textW:'النص كما سيظهر', textS:'أول كلمات النص المكتوب في الصورة، لأتعرّف عليه (لا تظهر على الشاشة)', textTwo:'يوجد نص آخر بنفس الاسم، فلن يظهر أي منهما عند ذكر الاسم.', textNone:'اكتب النص أولاً.', shift:n=>`مفتاح Shift + ${n}`, other:'English', demoH:'جرّب الأوامر', slidesH:'الشرائح والكلمات المفتاحية', lookH:'شكل الكلمات', sizeL:'حجم الخط', inkL:'لون الخط', paperL:'لون الخلفية', sizes:['صغير','متوسط','كبير','كبير جداً'], sample:'الأساس هو الصبر', boldH:'الكلمات المهمة', boldP:'تظهر هذه الكلمات بخط عريض وأكبر عندما تقولها، بكل أشكالها: الأساس، أساسي، والأساسية. أضف كلمة أو احذفها، وافصل بينها بفاصلة.', boldR:'إعادة القائمة الأصلية', colors:{'#ffffff':'أبيض','#111111':'أسود','#c8102e':'أحمر','#ffd23f':'أصفر','#1c3f94':'أزرق','#14532d':'أخضر'},
+  ar: {title:'العرض الصوتي', install:'تثبيت البرنامج', prepH:'جهّز قبل العرض (اختياري)', extraH:'المزيد من الخيارات', textH:'آيات وأحاديث ونصوص', textP:'اكتب النص أو الصقه كما تريده أن يظهر تماماً، أو أضف صورته. راجعه جيداً، فالبرنامج يعرضه كما هو ولا يصححه.', textQ:'يظهر النص عندما تقول اسمه، مثل «آية الصبر»، أو عندما تبدأ بقراءته. إذا لم أكن متأكداً فلا يظهر شيء. وأثناء القراءة لا تظهر الكلمات التي أسمعها، حتى لا يظهر خطأ في آية أو حديث.', textB:'إضافة نص', textI:'إضافة صورة نص', textN:'الاسم، مثل: آية الصبر', textW:'النص كما سيظهر', textS:'أول كلمات النص المكتوب في الصورة، لأتعرّف عليه (لا تظهر على الشاشة)', textTwo:'يوجد نص آخر بنفس الاسم، فلن يظهر أي منهما عند ذكر الاسم.', textNone:'اكتب النص أولاً.', textL:'إذا قرأت آية أو حديثاً لم تجهزه، تعود الكلمات بعد أن تسكت:', waits:['10 ثوانٍ','20 ثانية','40 ثانية','فقط عندما أقول «رجّع الكلمات»'], capOff:'الكلمات مخفية', shift:n=>`مفتاح Shift + ${n}`, other:'English', demoH:'جرّب الأوامر', slidesH:'الشرائح والكلمات المفتاحية', lookH:'شكل الكلمات', sizeL:'حجم الخط', inkL:'لون الخط', paperL:'لون الخلفية', sizes:['صغير','متوسط','كبير','كبير جداً'], sample:'الأساس هو الصبر', boldH:'الكلمات المهمة', boldP:'تظهر هذه الكلمات بخط عريض وأكبر عندما تقولها، بكل أشكالها: الأساس، أساسي، والأساسية. أضف كلمة أو احذفها، وافصل بينها بفاصلة.', boldR:'إعادة القائمة الأصلية', colors:{'#ffffff':'أبيض','#111111':'أسود','#c8102e':'أحمر','#ffd23f':'أصفر','#1c3f94':'أزرق','#14532d':'أخضر'},
     freeH:'حديث حر', freeP:'تكلّم بلا تحضير. تظهر كلماتك بخط كبير، وتظهر الصور والأشكال عندما تطلبها.', freeB:'ابدأ الحديث الحر',
     deckH:'عرض مُجهّز', deckP:'اختر ملف بوربوينت أو PDF. يقرأ التطبيق الشرائح والملاحظات، ثم ينتقل بينها وأنت تتكلم.', deckB:'اختر ملفاً', reading:'جارٍ قراءة الملف…',
     present:'ابدأ العرض', remove:'إزالة', cueP:'تظهر الشريحة عندما تتكلم عن موضوعها. غيّر الكلمات المفتاحية إذا أردت، وافصل بينها بفاصلة.', cue:'الكلمات المفتاحية', slide:'شريحة',
     exactB:'إضافة نسخة PDF', exactP:'اختياري: لتظهر الشرائح بشكلها الأصلي تماماً.', exactOn:'تظهر الشرائح الآن من ملف PDF.', exactBad:(a,b)=>`في ملف PDF ${a} صفحة، وفي العرض ${b} شريحة. يجب أن يتساوى العددان.`,
     lost:l=>`لا يمكن رسم بعض المحتوى (الشرائح: ${l}). في بوربوينت احفظ العرض بصيغة PDF ثم أضفه هنا ليظهر كاملاً.`,
-    mineH:'صورك الخاصة', mineP:'أضف صورة، ثم سجّل كلمتها بصوتك ثلاث مرات. تظهر الصورة فور قولك الكلمة، حتى لو انقطع الإنترنت. ويمكنك إظهارها أيضاً بمفاتيح الأرقام.', recB:'تسجيل الكلمة', recA:'إعادة التسجيل', recStop:'إلغاء', recN:(n,k)=>`قل «${n}» (${k} من 3)`, recOk:'مسجّلة وتظهر فوراً', recNo:'بدون تسجيل: قل «هذه» ثم الاسم، وتحتاج إلى الإنترنت.', recFar:'التسجيلات الثلاثة مختلفة عن بعضها. أعد التسجيل وقل الكلمة بنفس الطريقة.', recNear:'هذه الكلمة قصيرة أو تشبه كلمة أخرى، وقد تظهر صورتها بالخطأ. اختر كلمة أطول أو كلمتين.', talkB:'تسجيل حديثك (10 ثوانٍ)', talkA:'إعادة تسجيل الحديث', talkN:n=>`الآن تكلّم عن أي شيء، بدون كلمات الصور (${n})`, needTalk:'بقي أن تسجّل حديثك، حتى أميّز الكلمة من بقية كلامك.', tryMine:'جرّب كلماتك', tryStop:'إنهاء التجربة', tryNow:'تكلّم، وستظهر هنا الكلمة التي أسمعها.', key:n=>`مفتاح ${n}`, noNetPics:'انقطع الإنترنت، فتوقفت الكلمات. صورك المسجّلة ما زالت تعمل.', mineB:'إضافة صور', name:'اسم الصورة',
+    mineH:'صورك الخاصة', mineP:'أضف صورة، ثم سجّل كلمتها بصوتك ثلاث مرات. تظهر الصورة فور قولك الكلمة، حتى لو انقطع الإنترنت. ويمكنك إظهارها أيضاً بمفاتيح الأرقام.', recB:'تسجيل الكلمة', recA:'إعادة التسجيل', recStop:'إلغاء', recN:(n,k)=>`قل «${n}» (${k} من 3)`, recOk:'مسجّلة وتظهر فوراً', recNo:'بدون تسجيل: قل «هذه» ثم الاسم، وتحتاج إلى الإنترنت.', recFar:'التسجيلات الثلاثة مختلفة عن بعضها. أعد التسجيل وقل الكلمة بنفس الطريقة.', recNear:'هذه الكلمة قصيرة أو تشبه كلمة أخرى، وقد تظهر صورتها بالخطأ. اختر كلمة أطول أو كلمتين.', talkB:'تسجيل حديثك (10 ثوانٍ)', talkA:'إعادة تسجيل الحديث', talkN:n=>`الآن تكلّم عن أي شيء، بدون كلمات الصور (${n})`, needTalk:'بقي أن تسجّل حديثك، حتى أميّز الكلمة من بقية كلامك.', tryMine:'جرّب كلماتك', tryStop:'إنهاء التجربة', tryNow:'تكلّم، وستظهر هنا الكلمة التي أسمعها.', key:n=>`مفتاح ${n}`, noDevYet:'الميكروفون غير متصل. سأتابع عندما توصله.', noNetPics:'انقطع الإنترنت، فتوقفت الكلمات. صورك المسجّلة ما زالت تعمل.', mineB:'إضافة صور', name:'اسم الصورة',
     micH:'الميكروفون', micP:'افحصه قبل العرض، خصوصاً إذا كان لاسلكياً، لأن الكمبيوتر قد يستخدم ميكروفونه الداخلي.', check:'فحص الميكروفون', checkOff:'إنهاء الفحص', devL:'الميكروفون المستخدم', micTry:'تكلّم الآن…', micOk:n=>`الصوت يصل من: ${n}`, micQuiet:n=>`لا يصل صوت من: ${n}. تأكد أنه يعمل وغير مكتوم، أو اختر ميكروفوناً آخر.`, micGone:n=>`${n} غير متصل، لذلك أستخدم الميكروفون الافتراضي.`, micOld:'هذا المتصفح يستخدم دائماً الميكروفون الافتراضي في إعدادات الصوت. حدّث المتصفح لتختار غيره من هنا.', micOn:n=>`الميكروفون: ${n}`, micNo:'لا يمكن الوصول إلى الميكروفون. افتح الصفحة في Google Chrome على الكمبيوتر، واسمح باستخدامه.',
     about:'يعمل الميكروفون في متصفح Google Chrome على الكمبيوتر ويحتاج إلى الإنترنت. يحوّل المتصفح الصوت إلى نص عبر خدمته. ملفاتك وصورك تبقى في هذا المتصفح. الرسوم:',
     start:'ابدأ الاستماع', stop:'يستمع', undo:'تراجع', q:'؟', num:'ar-u-nu-latn', sum:'الخلاصة', time:'انتهى الوقت', noPts:'لا توجد نقاط بعد. قل «ركزوا على اللي قلته» ثم الفكرة.', picsOff:'الصور متوقفة', fxL:'إظهار المؤثرات (الأفكار المعادة، النقاط، الأسئلة…)', clear:'مسح', prev:'السابق', next:'التالي', more:'المزيد', full:'ملء الشاشة', close:'إغلاق',
-    typeI:'الكتابة بدلاً من الكلام', typeL:'اكتب ما تريد قوله ثم اضغط Enter', hearL:'لغة الكلام', followL:'تتبّع الكلام', fAny:'الانتقال إلى أي شريحة', fNext:'الشريحة التالية فقط', fOff:'بدون (الأزرار والأوامر فقط)', spotL:'إبراز النقطة التي أتكلم عنها', picsL:'إظهار الصور والأشكال (مفتاح P)', capL:'إظهار الكلمات', canSay:'يمكنك أن تقول',
-    say:['ركزوا على اللي قلته: الصلاة واجب','أولاً الصبر، ثانياً العمل','عندي لكم سؤال: ما أهم شيء؟','معكم عشر ثواني','الفرق بين النجاح والفشل','نجح 80% من الطلاب','قال الشاعر…','خلونا نلخص','ألف مبروك','هذه تفاحة','وقف الصور / شغل الصور','تراجع / امسح الشاشة'], sayDeck:['الشريحة التالية','اذهب إلى الشريحة الثالثة'], tryIt:['وركزوا على اللي قلته الصلاة واجب','أولاً الصبر ثانياً العمل ثالثاً الدعاء','عندي لكم سؤال ما أهم شيء في الحياة','معكم عشر ثواني','الفرق بين النجاح والفشل','نجح 80% من الطلاب','خلونا نلخص','ألف مبروك','هذه تفاحة','امسح الشاشة'],
+    typeI:'الكتابة بدلاً من الكلام', typeL:'اكتب ما تريد قوله ثم اضغط Enter', hearL:'لغة الكلام', followL:'تتبّع الكلام', fAny:'الانتقال إلى أي شريحة', fNext:'الشريحة التالية فقط', fOff:'بدون (الأزرار والأوامر فقط)', spotL:'إبراز النقطة التي أتكلم عنها', picsL:'إظهار الصور والأشكال (مفتاح P)', capL:'إظهار الكلمات (مفتاح W)', canSay:'يمكنك أن تقول',
+    say:['ركزوا على اللي قلته: الصلاة واجب','أولاً الصبر، ثانياً العمل','عندي لكم سؤال: ما أهم شيء؟','معكم عشر ثواني','الفرق بين النجاح والفشل','نجح 80% من الطلاب','قال الشاعر…','خلونا نلخص','ألف مبروك','هذه تفاحة','وقف الصور / شغل الصور','وقف الكلمات / رجع الكلمات','تراجع / امسح الشاشة'], sayDeck:['الشريحة التالية','اذهب إلى الشريحة الثالثة'], tryIt:['وركزوا على اللي قلته الصلاة واجب','أولاً الصبر ثانياً العمل ثالثاً الدعاء','عندي لكم سؤال ما أهم شيء في الحياة','معكم عشر ثواني','الفرق بين النجاح والفشل','نجح 80% من الطلاب','خلونا نلخص','ألف مبروك','هذه تفاحة','امسح الشاشة'],
     blocked:'الميكروفون لا يعمل هنا', wAsk:'اضغط «السماح» عندما يطلب المتصفح استخدام الميكروفون. يظهر الطلب أعلى الصفحة بجانب العنوان.', wQuiet:n=>`لا يصل أي صوت من ${n || 'الميكروفون الافتراضي'}. تأكد أنه يعمل وغير مكتوم، ثم أغلق هذه الشاشة واضغط «فحص الميكروفون».`, wWords:l=>`أسمع صوتاً لكن لا تصلني كلمات. أنا أستمع إلى ${l}. إذا كنت تتكلم بلغة أخرى فغيّرها من «المزيد».`, wNet:'هذا المتصفح لا يستطيع تحويل الكلام إلى نص. افتح الصفحة في Google Chrome.', ar:'العربية', en:'الإنجليزية', copy:'نسخ الرابط', copied:'تم النسخ',
     idle:'اضغط «ابدأ الاستماع» ثم تكلّم', idleTalk:'أنا أسمعك', noMic:'لا يمكن استخدام الميكروفون هنا. افتح الصفحة في Google Chrome على الكمبيوتر واسمح بالميكروفون. ويمكنك الكتابة من «المزيد».', noDev:'لم أجد ميكروفوناً. وصّله واختره في إعدادات الصوت، ثم حاول مرة أخرى.', noNet:'انقطع التعرّف على الكلام. تأكد من الإنترنت، سأحاول مرة أخرى.', noLang:'هذا المتصفح لا يدعم هذه اللغة.', bad:'تعذّر فتح هذا الملف.', old:'هذا ملف بوربوينت قديم (.ppt). احفظه بصيغة .pptx ثم اختره.', lib:'تعذّر تحميل قارئ الملفات. تأكد من الإنترنت وحاول مرة أخرى.', savedNo:'لا يستطيع هذا المتصفح حفظ الملف، فأبقِ الصفحة مفتوحة.'},
-  en: {title:'Voice presentation', install:'Install', prepH:'Set up before the talk (optional)', extraH:'More options', textH:'Verses, hadith and texts', textP:'Type or paste the text exactly as it should appear, or add a picture of it. Check it carefully: it is shown as it is and never corrected.', textQ:'It appears when you say its name, such as “verse patience”, or when you start reading it. If I’m not sure which one you mean, nothing appears. While you read, the words I hear stay off the screen, so a misheard verse or hadith is never shown.', textB:'Add a text', textI:'Add a picture of a text', textN:'Name, such as: verse patience', textW:'The text as it will appear', textS:'The first words of the text in the picture, so I can recognise it (not shown on screen)', textTwo:'Another text has the same name, so neither will appear when you say it.', textNone:'Type the text first.', shift:n=>`Shift + ${n}`, other:'العربية', demoH:'Try the commands', slidesH:'Slides and cue words', lookH:'How the words look', sizeL:'Font size', inkL:'Font color', paperL:'Background color', sizes:['Small','Medium','Large','Very large'], sample:'The most important thing is patience', boldH:'Important words', boldP:'These words turn bold and larger when you say them. Add or remove words, with commas between them.', boldR:'Restore the original list', colors:{'#ffffff':'White','#111111':'Black','#c8102e':'Red','#ffd23f':'Yellow','#1c3f94':'Blue','#14532d':'Green'},
+  en: {title:'Voice presentation', install:'Install', prepH:'Set up before the talk (optional)', extraH:'More options', textH:'Verses, hadith and texts', textP:'Type or paste the text exactly as it should appear, or add a picture of it. Check it carefully: it is shown as it is and never corrected.', textQ:'It appears when you say its name, such as “verse patience”, or when you start reading it. If I’m not sure which one you mean, nothing appears. While you read, the words I hear stay off the screen, so a misheard verse or hadith is never shown.', textB:'Add a text', textI:'Add a picture of a text', textN:'Name, such as: verse patience', textW:'The text as it will appear', textS:'The first words of the text in the picture, so I can recognise it (not shown on screen)', textTwo:'Another text has the same name, so neither will appear when you say it.', textNone:'Type the text first.', textL:'If you recite something you did not prepare, the words come back after you have been silent for:', waits:['10 seconds','20 seconds','40 seconds','Only when I say “show the words”'], capOff:'Words hidden', shift:n=>`Shift + ${n}`, other:'العربية', demoH:'Try the commands', slidesH:'Slides and cue words', lookH:'How the words look', sizeL:'Font size', inkL:'Font color', paperL:'Background color', sizes:['Small','Medium','Large','Very large'], sample:'The most important thing is patience', boldH:'Important words', boldP:'These words turn bold and larger when you say them. Add or remove words, with commas between them.', boldR:'Restore the original list', colors:{'#ffffff':'White','#111111':'Black','#c8102e':'Red','#ffd23f':'Yellow','#1c3f94':'Blue','#14532d':'Green'},
     freeH:'Free verse', freeP:'Talk without preparing. Your words appear large, and pictures and shapes appear when you ask for them.', freeB:'Start free verse',
     deckH:'Prepared talk', deckP:'Choose a PowerPoint or PDF. The app reads the slides and notes, then moves through them as you speak.', deckB:'Choose a file', reading:'Reading the file…',
     present:'Start presenting', remove:'Remove', cueP:'A slide appears when you talk about its subject. Change the cue words if you like, with commas between them.', cue:'Cue words', slide:'Slide',
     exactB:'Add a PDF copy', exactP:'Optional: shows the slides exactly as they were designed.', exactOn:'The slides now come from the PDF.', exactBad:(a,b)=>`The PDF has ${a} pages and the talk has ${b} slides. The numbers must match.`,
     lost:l=>`Some content can't be drawn (slides ${l}). In PowerPoint, save the talk as a PDF and add it here to show everything.`,
-    mineH:'Your own pictures', mineP:'Add a picture, then record its word three times in your own voice. The picture appears the moment you say the word, even if the Internet drops. The number keys show the pictures too.', recB:'Record the word', recA:'Record again', recStop:'Cancel', recN:(n,k)=>`Say “${n}” (${k} of 3)`, recOk:'Recorded, appears instantly', recNo:'Not recorded: say “here is” and the name. This needs the Internet.', recFar:'The three recordings differ from each other. Record again and say the word the same way.', recNear:'This word is short or sounds like another one, so its picture may appear by mistake. Choose a longer word, or two words.', talkB:'Record your speech (10 seconds)', talkA:'Record the speech again', talkN:n=>`Now talk about anything, without the picture words (${n})`, needTalk:'One step left: record your speech, so I can tell the word from the rest of your talk.', tryMine:'Try your words', tryStop:'Stop trying', tryNow:'Speak, and the word I hear will show here.', key:n=>`Key ${n}`, noNetPics:'The Internet dropped, so the words have stopped. Your recorded pictures still work.', mineB:'Add pictures', name:'Picture name',
+    mineH:'Your own pictures', mineP:'Add a picture, then record its word three times in your own voice. The picture appears the moment you say the word, even if the Internet drops. The number keys show the pictures too.', recB:'Record the word', recA:'Record again', recStop:'Cancel', recN:(n,k)=>`Say “${n}” (${k} of 3)`, recOk:'Recorded, appears instantly', recNo:'Not recorded: say “here is” and the name. This needs the Internet.', recFar:'The three recordings differ from each other. Record again and say the word the same way.', recNear:'This word is short or sounds like another one, so its picture may appear by mistake. Choose a longer word, or two words.', talkB:'Record your speech (10 seconds)', talkA:'Record the speech again', talkN:n=>`Now talk about anything, without the picture words (${n})`, needTalk:'One step left: record your speech, so I can tell the word from the rest of your talk.', tryMine:'Try your words', tryStop:'Stop trying', tryNow:'Speak, and the word I hear will show here.', key:n=>`Key ${n}`, noDevYet:'The microphone is not connected. I’ll carry on when you plug it in.', noNetPics:'The Internet dropped, so the words have stopped. Your recorded pictures still work.', mineB:'Add pictures', name:'Picture name',
     micH:'Microphone', micP:'Check it before the talk, especially a wireless one, because the computer may be using its built-in microphone.', check:'Check the microphone', checkOff:'Stop checking', devL:'Microphone in use', micTry:'Say something…', micOk:n=>`Sound is coming from: ${n}`, micQuiet:n=>`No sound from: ${n}. Check that it is switched on and not muted, or choose another one.`, micGone:n=>`${n} is not connected, so I’m using the default microphone.`, micOld:'This browser always uses the default microphone from the sound settings. Update the browser to choose another one here.', micOn:n=>`Microphone: ${n}`, micNo:'The microphone can’t be reached. Open this page in Google Chrome on a computer and allow it.',
     about:'The microphone works in Google Chrome on a computer and needs the Internet. The browser turns speech into text through its own online service. Your files and pictures stay in this browser. Drawings:',
     start:'Start listening', stop:'Listening', undo:'Undo', q:'?', num:'en', sum:'Summary', time:'Time’s up', noPts:'No points yet. Say “focus on what I said”, then the idea.', picsOff:'Pictures off', fxL:'Show effects (repeated ideas, points, questions…)', clear:'Clear', prev:'Back', next:'Next', more:'More', full:'Full screen', close:'Close',
-    typeI:'Type instead', typeL:'Type what you would say, then press Enter', hearL:'Spoken language', followL:'Follow my speech', fAny:'Move to any slide', fNext:'Next slide only', fOff:'Off (buttons and commands only)', spotL:'Highlight the point I am on', picsL:'Show pictures and shapes (P key)', capL:'Show my words', canSay:'You can say',
-    say:['Focus on what I said: never give up','First of all patience, secondly work','I have a question: what matters most?','You have ten seconds','The difference between success and failure','80% of students passed','As the saying goes…','Let’s recap','Congratulations',"Here's an apple",'Pictures off / Pictures on','Undo / Clear the screen'], sayDeck:['Next slide','Go to slide three'], tryIt:['Focus on what I said never give up','First of all patience secondly work thirdly hope','I have a question what matters most in life','You have ten seconds','The difference between success and failure','80% of students passed','Let’s recap','Congratulations',"Here's an apple",'Clear the screen'],
+    typeI:'Type instead', typeL:'Type what you would say, then press Enter', hearL:'Spoken language', followL:'Follow my speech', fAny:'Move to any slide', fNext:'Next slide only', fOff:'Off (buttons and commands only)', spotL:'Highlight the point I am on', picsL:'Show pictures and shapes (P key)', capL:'Show my words (W key)', canSay:'You can say',
+    say:['Focus on what I said: never give up','First of all patience, secondly work','I have a question: what matters most?','You have ten seconds','The difference between success and failure','80% of students passed','As the saying goes…','Let’s recap','Congratulations',"Here's an apple",'Pictures off / Pictures on','Hide the words / Show the words','Undo / Clear the screen'], sayDeck:['Next slide','Go to slide three'], tryIt:['Focus on what I said never give up','First of all patience secondly work thirdly hope','I have a question what matters most in life','You have ten seconds','The difference between success and failure','80% of students passed','Let’s recap','Congratulations',"Here's an apple",'Clear the screen'],
     blocked:'The microphone doesn’t work here', wAsk:'Choose “Allow” when the browser asks to use the microphone. The question appears at the top, near the address.', wQuiet:n=>`No sound is arriving from ${n || 'the default microphone'}. Check that it is on and not muted, then close this screen and press “Check the microphone”.`, wWords:l=>`I can hear sound, but no words are coming back. I’m listening for ${l}. If you’re speaking another language, change it under More.`, wNet:'This browser can’t turn speech into text. Open the page in Google Chrome.', ar:'Arabic', en:'English', copy:'Copy the link', copied:'Copied',
     idle:'Press “Start listening”, then speak', idleTalk:'I can hear you', noMic:'The microphone can’t be used here. Open this page in Google Chrome on a computer and allow the microphone. You can also type, under More.', noDev:'No microphone was found. Plug it in, choose it in the sound settings, and try again.', noNet:'Speech recognition was interrupted. Check the Internet. I’ll keep trying.', noLang:'This browser does not support that language.', bad:'This file could not be opened.', old:'This is an old PowerPoint file (.ppt). Save it as .pptx, then choose it again.', lib:'The file reader could not load. Check the Internet and try again.', savedNo:'This browser can’t save the file, so keep the page open.'}
 };
@@ -183,7 +183,7 @@ function show(i, how) {                      // how: 'undo' keeps history untouc
   if (i !== at) show_.s.clear();
   at = i; follower.jumped(performance.now()); cutLive();
   [...$('deck').children].forEach((h, k) => { h.classList.toggle('on', k === i); h.setAttribute('aria-hidden', k !== i); });
-  spotlight(-1); count();
+  spotlight(-1); count(); try { sessionStorage.setItem('voice-at', i); } catch {}
 }
 const count = () => { $('count').textContent = deck ? `${at + 1} / ${deck.slides.length}` : ''; $('prev').disabled = at === 0; $('next').disabled = !deck || at === deck.slides.length - 1; };
 function spotlight(p) {
@@ -213,13 +213,13 @@ let instant = {};
 function pop(m) { const k = 'my:' + m.id; if (!$('pics').checked) return; instant[k] = performance.now(); if (stage.find(k)) { show_.s.hide(); return; } show_.s.hide(); stage.keep(); stage.add({picture: k}); }
 
 // A text he prepared, exactly as he entered it.
-let texts = []; const reciter = new Texts.Reciter();      // texts: {id, name, text, blob, url}
+let texts = []; const reciter = new Texts.Reciter(); reciter.order = x => { const c = Talk.parse(x, dict); return c.length > 0 && c.every(o => o.op !== 'add'); };      // texts: {id, name, text, blob, url}
 function present(x, byKey) { if (!x || !(x.url || x.text.trim()) || !byKey && !$('pics').checked) return; show_.s.show({type: 'prepared', id: 'text' + x.id, name: x.name, text: x.text, url: x.url}); }
 
 // Speech arrives in pieces that keep changing until final. Commands run as soon as they are complete, once each.
 let pieces = {}, timer = null;
 function heard(key, text, final, settled) {
-  const p = pieces[key] ||= {done: new Map()}, seen = {}, now = new Set(), kept = settled && p.kept || (p.kept = reciter.hear(key, text, final, performance.now()));
+  const p = pieces[key] ||= {done: new Map(), from: $('cap').checked ? null : 0}, seen = {}, now = new Set(), kept = settled && p.kept || (p.kept = reciter.hear(key, text, final, performance.now()));
   p.visible = [kept.before, kept.after].filter(Boolean).join(' ');       // while he recites, the heard words are kept off the screen
   if (kept.show && p.shown !== kept.show) { p.shown = kept.show; present(texts.find(x => x.id === kept.show)); }
   const free = p.shown ? (kept.before + ' ' + show_.hear(key + '~', kept.after, final)).trim() : show_.hear(key, p.visible, final);
@@ -279,8 +279,14 @@ function learnBold() { marked = Talk.marker(boldList('ar'), boldList('en')); loo
 $('bold').oninput = () => { mem.set('bold-' + lang, $('bold').value); learnBold(); };
 $('boldReset').onclick = () => { $('bold').value = Talk.IMPORTANT[lang]; $('bold').oninput(); };
 
-function caps() { $('words').hidden = !$('cap').checked; stage.draw(); }
-function type(text) { if (!text.trim()) return; const k = 'typed' + Math.random(); heard(k, text, true); const shown = pieces[k].visible; delete pieces[k]; spoken = (spoken + ' ' + shown).slice(-600); words(); }
+function caps() {                            // words heard while they are hidden never appear later
+  const on = $('cap').checked; $('words').hidden = !on; $('capOff').hidden = on; for (const k in pieces) { const p = pieces[k]; if (p.final) continue; const n = (p.visible || '').split(/\s+/).filter(Boolean).length; if (!on) p.from ??= n; else p.to = n; }
+  if (!on && live) { spoken = (spoken + ' ' + live).slice(-600); live = ''; for (const k in pieces) if (!pieces[k].final) pieces[k].said = true; } stage.draw(); words();
+}
+function caption(p) {                        // the words of one stretch that may be seen
+  const w = (p.visible || '').split(/\s+/).filter(Boolean), on = $('cap').checked; if (p.from == null) return on ? w.join(' ') : ''; return [...(p.said ? [] : w.slice(0, p.from)), ...(on && p.to != null ? w.slice(p.to) : [])].join(' ');
+}
+function type(text) { if (!text.trim()) return; const k = 'typed' + Math.random(); heard(k, text, true); const shown = caption(pieces[k]); delete pieces[k]; spoken = (spoken + ' ' + shown).slice(-600); words(); }
 
 // ---------- microphone ----------
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -322,7 +328,7 @@ if (!navigator.mediaDevices?.getUserMedia) $('micPart').hidden = true;
 
 let rec = null, want = false, session = 0, fails = 0, wait = null;
 function say(msg) { $('hint').textContent = msg || ''; }
-function micLook(voice) { $('mic').classList.toggle('on', want); $('mic').classList.toggle('voice', !!voice); $('mic').setAttribute('aria-pressed', want); $('copy').textContent = T.copy; $('micT').textContent = want ? T.stop : T.start; if (!spoken && !live) words(); }
+function micLook(voice) { try { if (!$('stage').hidden) sessionStorage.setItem('voice-want', want ? 1 : ''); } catch {} $('mic').classList.toggle('on', want); $('mic').classList.toggle('voice', !!voice); $('mic').setAttribute('aria-pressed', want); $('copy').textContent = T.copy; $('micT').textContent = want ? T.stop : T.start; if (!spoken && !live) words(); }
 function listen() {
   if (!Rec) { denied(); return; }
   $('blocked').hidden = true; want = true; fails = 0; say(''); micLook(); endCheck(); wake(); watch(); openMic();
@@ -342,45 +348,50 @@ let ear = null, earNo = 0, model = null, chat = null;   // chat: ten seconds of 
 function learnWords() { try { model = chat && Spot.learn(mine.filter(m => m.takes).map(m => ({id: m.id, takes: m.takes})), chat); } catch (e) { console.error(e); model = null; } }
 function tap(stream, hear) {                 // hands over the sound of a stream, 16,000 samples a second
   const ctx = new AudioContext({sampleRate: Spot.RATE}), node = ctx.createScriptProcessor(1024, 1, 1), from = ctx.createMediaStreamSource(stream); node.onaudioprocess = e => hear(e.inputBuffer.getChannelData(0)); from.connect(node); node.connect(ctx.destination); ctx.resume();
-  return () => { node.onaudioprocess = null; from.disconnect(); node.disconnect(); ctx.close(); };
+  const nudge = () => ctx.state === 'suspended' && ctx.resume(); addEventListener('pointerdown', nudge); addEventListener('keydown', nudge);   // after a reload Chrome waits for a click or a key
+  return () => { removeEventListener('pointerdown', nudge); removeEventListener('keydown', nudge); node.onaudioprocess = null; from.disconnect(); node.disconnect(); ctx.close(); };
 }
 function deaf() { earNo++; if (ear) { ear.stop(); free(ear.own); ear = null; } }
 async function openEar() {
   deaf(); const turn = earNo; if (!model) return; let own = null;
   if (!source) { try { own = await grab(); } catch { return; } if (turn !== earNo || !want) { free(own); return; } }
   const spot = new Spot.Spotter(model, id => { const m = mine.find(x => x.id === id); if (m && want) pop(m); });
-  ear = {own, stop: tap(own || source, x => spot.push(x))}; if (own) own.getAudioTracks()[0].onended = () => { if (want) setTimeout(() => want && openEar(), 1000); };
+  const mine_ = ear = {own, beat: Date.now()}; ear.stop = tap(own || source, x => { mine_.beat = Date.now(); spot.push(x); }); if (own) own.getAudioTracks()[0].onended = () => { if (want) setTimeout(() => want && openEar(), 1000); };
 }
 // Never fail silently: work out what is missing (permission, sound or words) and say it in large text.
-let since = 0, soundAt = 0, wordAt = 0, startAt = 0, down = false, guard = null;
+let since = 0, soundAt = 0, wordAt = 0, startAt = 0, down = false, guard = null, tickAt = 0, lastAt = 0;
 const tongue = () => $('hear').value.startsWith('ar') ? T.ar : T.en;
 function fault(msg) { if (msg === trouble) return; trouble = msg; say(msg); words(); if (msg) wake(); }
 function watch() {
-  clearInterval(guard); since = Date.now(); soundAt = wordAt = startAt = 0; down = false; fault('');
+  clearInterval(guard); since = tickAt = lastAt = Date.now(); soundAt = wordAt = startAt = 0; down = false; fault('');
   guard = setInterval(() => {
-    if (!want || down) return; const now = Date.now(), last = Math.max(since, wordAt);
+    if (!want) return; const now = Date.now(), last = Math.max(since, wordAt), slept = now - tickAt > 15000 && document.visibilityState === 'visible'; tickAt = now;
+    if (slept) { lastAt = now; reconnect(); openEar(); return; }                  // the laptop was asleep
+    if (ear && now - ear.beat > 6000 && document.hasFocus() && navigator.userActivation?.hasBeenActive !== false) { ear.beat = now; openEar(); }
+    if (wordAt && !down && now - lastAt > 25000) { lastAt = now; reconnect(); return; }   // the speech service sometimes stops without saying so
+    if (down) return;
     if (!startAt) { if (now - since > 4000 && !fails && !ear) fault(T.wAsk); return; }
     if (wordAt) return;                       // it has worked once, so silence is just silence
     if (soundAt && now - soundAt > 7000) { if (source) { free(source); source = null; soundAt = 0; since = now; mem.set('mic', ''); reconnect(); openEar(); } else fault(T.wWords(tongue())); }   // a chosen microphone that gives no words: try the default one
     else if (!soundAt && now - Math.max(last, startAt) > 7000) fault(T.wQuiet(source && source.getAudioTracks()[0].label));
   }, 1000);
 }
-function reconnect() { session++; try { rec && rec.abort(); } catch {} wait = setTimeout(() => { if (want) connect(); }, 300); }
+function reconnect() { session++; clearTimeout(wait); try { rec && rec.abort(); } catch {} wait = setTimeout(() => { if (want) connect(); }, 300); }
 function connect() {
   clearTimeout(wait); const id = ++session, r = rec = new Rec(); let began = 0, problem = '';
   r.lang = $('hear').value; r.continuous = true; r.interimResults = true;
-  r.onstart = () => { began = Date.now(); startAt ||= began; if (trouble === T.wAsk) fault(''); };
-  r.onsoundstart = () => { if (id === session) { soundAt ||= Date.now(); if (trouble && !wordAt && trouble.length && startAt) fault(''); } };
+  r.onstart = () => { began = lastAt = Date.now(); startAt ||= began; if (trouble === T.wAsk) fault(''); };
+  r.onsoundstart = () => { if (id === session) { soundAt ||= Date.now(); if (trouble === T.noDevYet) { fault(''); down = false; } if (trouble && !wordAt && trouble.length && startAt) fault(''); } };
   r.onspeechstart = () => { if (id === session) { soundAt ||= Date.now(); micLook(true); if (!$('hint').textContent) say(T.idleTalk); } };
   r.onspeechend = () => { if (id === session) micLook(false); };
   r.onresult = e => {
-    if (id !== session) return; fails = 0; down = false; wordAt = Date.now(); if (trouble) fault(''); if ([T.noNet, T.noNetPics, T.idleTalk].includes($('hint').textContent)) say(''); let now = '';
+    if (id !== session) return; fails = 0; down = false; wordAt = lastAt = Date.now(); if (trouble === T.noDevYet) fault(''); if (trouble) fault(''); if ([T.noNet, T.noNetPics, T.idleTalk].includes($('hint').textContent)) say(''); let now = '';
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const x = e.results[i], text = x[0].transcript, key = id + ':' + i;
       if (pieces[key]?.final) continue;
-      heard(key, text, x.isFinal); if (x.isFinal) { spoken = (spoken + ' ' + pieces[key].visible).slice(-600); }
+      heard(key, text, x.isFinal); if (x.isFinal) { spoken = (spoken + ' ' + caption(pieces[key])).slice(-600); }
     }
-    for (let i = 0; i < e.results.length; i++) if (!e.results[i].isFinal) now += ' ' + (pieces[id + ':' + i]?.visible ?? '');
+    for (let i = 0; i < e.results.length; i++) if (!e.results[i].isFinal) now += ' ' + (pieces[id + ':' + i] ? caption(pieces[id + ':' + i]) : '');
     live = now.trim(); words(); wake();
   };
   r.onerror = e => { problem = e.error; };
@@ -389,9 +400,9 @@ function connect() {
     if (live) { spoken = (spoken + ' ' + live).slice(-600); live = ''; }   // cut off mid-sentence: keep the words
     pieces = {}; cut = {}; micLook(false); if (!want) return;
     if (problem === 'not-allowed' || problem === 'service-not-allowed') { want = false; micLook(); denied(); return; }
-    if (problem === 'audio-capture') { want = false; micLook(); fault(T.noDev); return; }
+    if (problem === 'audio-capture') { fault(T.noDevYet); down = true; wait = setTimeout(() => { if (want) connect(); }, 3000); return; }   // unplugged: carry on when it is back
     if (problem === 'language-not-supported') { want = false; micLook(); say(T.noLang); return; }
-    if (problem === 'network') { fails++; if (!wordAt && fails >= 2 && !ear) { hush(); denied(T.wNet); return; } down = true; if (trouble) fault(''); say(ear ? T.noNetPics : T.noNet); wake(); }
+    if (problem === 'network') { fails++; if (!wordAt && fails >= 2 && !ear && navigator.onLine) { hush(); denied(T.wNet); return; } down = true; if (trouble) fault(''); say(ear ? T.noNetPics : T.noNet); wake(); }
     else if (began && Date.now() - began < 1000) fails++;
     wait = setTimeout(() => { if (want) connect(); }, Math.min(8000, 200 * 2 ** Math.min(fails, 6)));   // browsers stop after a silence, so start again
   };
@@ -399,6 +410,11 @@ function connect() {
 }
 function hush() { want = false; clearInterval(guard); trouble = ''; deaf(); free(source); source = null; clearTimeout(wait); clearTimeout(timer); const r = rec; rec = null; session++; try { r && r.abort(); } catch {} pieces = {}; cut = {}; if (live) { spoken += ' ' + live; live = ''; } micLook(); }
 function denied(why) { $('why').textContent = why || T.noMic; $('blocked').hidden = false; more(false); wake(); }
+addEventListener('online', () => { if (want && down) { fails = 0; reconnect(); } });
+navigator.mediaDevices?.addEventListener?.('devicechange', () => { if (want && ((canPick && chosen() && !source) || trouble === T.noDevYet)) { clearTimeout(replug); replug = setTimeout(() => { if (want) { try { rec && rec.abort(); } catch {} openMic(); } }, 700); } });   // his microphone is back
+let replug = null, lock = null;
+async function awake() { try { if (!$('stage').hidden && document.visibilityState === 'visible' && (!lock || lock.released)) lock = await navigator.wakeLock.request('screen'); } catch {} }   // the screen stays on during a talk
+document.addEventListener('visibilitychange', awake);
 $('copy').onclick = async () => { const u = window.claude ? LINK : location.href; try { await navigator.clipboard.writeText(u); $('copy').textContent = T.copied; } catch { $('blockedL').textContent = u; } };
 $('typeI').onclick = () => { $('blocked').hidden = true; more(true); };
 
@@ -416,10 +432,10 @@ function enter(m, start) {
     for (const s of deck.slides) { const h = document.createElement('div'); h.className = 'hold'; h.append(face(s).cloneNode(true)); $('deck').append(h); }
     show(0); fit();
   }
-  try { sessionStorage.setItem('voice-on', m); } catch {}
+  try { sessionStorage.setItem('voice-on', m); } catch {} awake();
   helpList(); caps(); words(); micLook(); start ? listen() : wake();
 }
-function leave() { show_.fresh(); if (trouble) $('micPart').open = true; hush(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); clearTimeout(rest); $('stage').hidden = true; $('home').hidden = false; try { sessionStorage.removeItem('voice-on'); } catch {} mini.draw(); }
+function leave() { show_.fresh(); if (trouble) $('micPart').open = true; hush(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); clearTimeout(rest); try { lock && lock.release(); } catch {} lock = null; $('stage').hidden = true; $('home').hidden = false; try { for (const k of ['voice-on', 'voice-at', 'voice-want']) sessionStorage.removeItem(k); } catch {} mini.draw(); }
 $('goFree').onclick = () => enter('free', true); $('goDeck').onclick = () => enter('deck', true); $('close').onclick = leave;
 $('mic').onclick = () => { want ? hush() : listen(); $('mic').blur(); };
 $('undo').onclick = () => { undo(); $('undo').blur(); }; $('clear').onclick = () => { wipe(); spoken = ''; words(); $('clear').blur(); };
@@ -434,11 +450,12 @@ addEventListener('keydown', e => {
   if (e.target.matches('button') && (e.key === ' ' || e.key === 'Enter')) return;
   // P, or the blank-screen button of a clicker (it sends B or a full stop). By key position, so the keyboard may be in Arabic.
   if (['KeyP', 'KeyB', 'Period'].includes(e.code) && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { e.preventDefault(); pictures(!$('pics').checked); return; }
+  if (e.code === 'KeyW' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { e.preventDefault(); $('cap').checked = !$('cap').checked; caps(); return; }
   const digit = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);   // number keys show his pictures, and hide them again
   if (digit && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { const x = texts[digit[1] - 1]; if (x) show_.s.now && show_.s.now.id === 'text' + x.id ? show_.s.hide() : present(x, true); e.preventDefault(); return; }
   if (digit && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { const m = mine[digit[1] - 1], g = m && stage.find('my:' + m.id); if (g) { stage.keep(); stage.drop(g.id); } else if (m) pop(m); e.preventDefault(); return; }
   const f = {ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1}[e.key];
-  if (f && mode === 'deck') { e.preventDefault(); show(at + f); } else if (e.key === 'z' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undo(); } else if (e.key === 'Escape') { if (!$('more').hidden) more(false); }
+  if (f && mode === 'deck') { e.preventDefault(); show(at + f); } else if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undo(); } else if (e.key === 'Escape') { if (!$('more').hidden) more(false); }
 });
 
 // ---------- preparing a talk ----------
@@ -537,6 +554,9 @@ function textList() {
     d.className = 'row'; d.append(b, k, n); if (x.url) { const im = new Image(); im.src = x.url; im.alt = ''; r.append(im); } r.append(q, a, d); return r;
   })); textNotes();
 }
+const WAITS = [10, 20, 40, 100000];
+function waits() { const v = +mem.get('pause') || 20; reciter.pause = v * 1000; $('pause').replaceChildren(...WAITS.map((w, i) => new Option(T.waits[i], w, false, w === v))); }
+$('pause').onchange = () => { mem.set('pause', $('pause').value); waits(); };
 $('addText').onclick = () => { texts.push({id: newId(), name: '', text: ''}); textList(); $('texts').lastChild.querySelector('input').focus(); };
 $('textPics').onchange = e => { for (const f of e.target.files) texts.push({id: newId(), name: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '), text: '', blob: f, url: URL.createObjectURL(f)}); e.target.value = ''; textList(); textsChanged(); };
 
@@ -550,7 +570,7 @@ function speak(l, first) {
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T[e.dataset.t]; }); $('lang').textContent = T.other; $('lang').lang = l === 'ar' ? 'en' : 'ar';
   $('hear').value = first && mem.get('hear') || (l === 'ar' ? 'ar-KW' : 'en-US'); if (!$('hear').value) $('hear').value = 'ar-KW';
   $('try').replaceChildren(...T.tryIt.map(s => { const b = document.createElement('button'); b.textContent = s; b.onclick = () => perform(mini, s); return b; }));
-  $('bold').value = boldList(l); learnBold(); $('deckErr').hidden = true; endCheck(); endWords(); $('micSay').textContent = ''; helpList(); micLook(); prepared(); myList(); words(); bugs.redraw(); textList();
+  $('bold').value = boldList(l); learnBold(); $('deckErr').hidden = true; endCheck(); endWords(); $('micSay').textContent = ''; helpList(); micLook(); prepared(); myList(); words(); bugs.redraw(); textList(); waits();
 }
 $('lang').onclick = () => { const l = lang === 'ar' ? 'en' : 'ar'; mem.set('lang', l); mem.set('hear', l === 'ar' ? 'ar-KW' : 'en-US'); speak(l); };
 
@@ -569,6 +589,10 @@ perform(mini, T.tryIt[0]);
   chat = await store.get('chat'); const m = await store.get('mine'); if (Array.isArray(m)) { mine = m.map(x => ({...x, url: URL.createObjectURL(x.blob)})); learn(); learnWords(); myList(); }
   const d = await store.get('deck'); if (d && d.file && !deck) await openDeck(d.file, d.cues, d.exact);
   // Allowing the microphone reloads the page, so go back to where he was.
-  let on = null; try { on = sessionStorage.getItem('voice-on'); } catch {} if (on === 'free' || (on === 'deck' && deck)) enter(on, false);
+  let on = null; try { on = sessionStorage.getItem('voice-on'); } catch {} if (on === 'free' || (on === 'deck' && deck)) {
+    let slide = 0, was = false, ok = false; try { slide = +sessionStorage.getItem('voice-at') || 0; was = !!sessionStorage.getItem('voice-want'); } catch {}
+    try { ok = (await navigator.permissions.query({name: 'microphone'})).state === 'granted'; } catch {}
+    enter(on, was && ok); if (on === 'deck' && slide) show(slide, 'undo');
+  }
 })();
 }

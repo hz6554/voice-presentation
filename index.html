@@ -63,7 +63,7 @@ textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--grey);borde
 #more label{display:grid;gap:4px}#more label.tick{display:flex;gap:12px;align-items:center;min-height:44px}#more input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 #more ul{margin:0;padding-inline-start:20px}
 #blocked{position:absolute;inset:0 0 var(--barh,61px);background:#fff;display:grid;place-content:center;justify-items:center;gap:24px;padding:24px;text-align:center;z-index:1}#blocked h2{font-size:clamp(28px,4vw,44px);color:var(--red)}#blocked p{max-width:34em;font-size:20px;overflow-wrap:anywhere}#blockedL:empty{display:none}
-#off{position:absolute;inset-inline-end:16px;top:12px;background:#fff;color:var(--grey);border:1px solid var(--line);border-radius:6px;padding:4px 12px;font-size:15px;z-index:3}.alone #off{position:fixed}
+#offs{position:absolute;inset-inline-end:16px;top:12px;display:flex;gap:8px;z-index:3}#offs span{background:#fff;color:var(--grey);border:1px solid var(--line);border-radius:6px;padding:4px 12px;font-size:15px}.alone #offs{position:fixed}
 /* big moments: the caption colours turned around */
 .scene{position:absolute;inset:0;background:var(--word);color:var(--paper);overflow:hidden}
 .sc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:.3em;padding:.35em .6em;text-align:center;line-height:1.25;font-weight:700}.sc p{margin:0;max-width:100%;overflow-wrap:break-word}
@@ -115,6 +115,7 @@ textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--grey);borde
       <details id="textPart"><summary data-t="textH"></summary><div class="in"><p data-t="textP"></p><p data-t="textQ"></p>
       <div class="list" id="texts"></div>
       <div class="row"><button id="addText" data-t="textB"></button><label class="btn"><span data-t="textI"></span><input type="file" id="textPics" accept="image/png,image/jpeg,image/webp" multiple></label></div>
+      <label class="dev" style="max-width:none;flex-wrap:wrap"><span data-t="textL" style="flex:0 1 auto"></span><select id="pause" style="width:auto"></select></label>
 </div></details>
       <details id="lookPart"><summary data-t="lookH"></summary><div class="in">
       <div id="sample"><p id="sampleT" dir="auto"></p></div>
@@ -140,7 +141,7 @@ textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--grey);borde
 </div>
 
 <div id="stage" hidden>
-  <div id="board"><div id="deck"></div><div class="layer" id="things"></div><div class="scene" id="scene"></div><span id="off" data-t="picsOff" hidden></span></div>
+  <div id="board"><div id="deck"></div><div class="layer" id="things"></div><div class="scene" id="scene"></div><div id="offs"><span id="capOff" data-t="capOff" hidden></span><span id="off" data-t="picsOff" hidden></span></div></div>
   <div id="words" aria-live="off"><p id="said" dir="auto"></p></div>
   <div id="more" hidden>
     <label><span data-t="typeL"></span><input type="text" id="typed" dir="auto" autocomplete="off"></label>
