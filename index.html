@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Voice presentation</title>
+<meta name="claude:search" content="A red and white stage for speaking with a microphone, in Arabic or English. Spoken words appear large on screen, and saying things like 'here is an apple' or 'draw a white rectangle' makes them appear. A second mode opens a PowerPoint or PDF and moves the slides along with the talk. Voice-controlled presenter, live captions, speech to picture.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts.css"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#c8102e">
+<style>
+:root{color-scheme:light;--red:#c8102e;--dark:#9d0c24;--pale:#fcedef;--ink:#1f1416;--grey:#6a5d60;--line:#eadfe1;--paper:#c8102e;--word:#fff;--size:1}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.55 "IBM Plex Sans","IBM Plex Sans Arabic",Tahoma,sans-serif;color-scheme:light}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.15;text-wrap:balance}:lang(ar) :is(h1,h2,h3){line-height:1.4}
+p{margin:0}.grey{color:var(--grey)}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border:0;border-radius:6px;background:var(--pale);color:var(--red);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:hover,.btn:hover{background:#f7dade}button.main,.btn.main{background:var(--red);color:#fff}button.main:hover,.btn.main:hover{background:var(--dark)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible,.btn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+input[type=text],select{font:inherit;min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--grey);border-radius:6px;background:#fff;color:var(--ink)}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+svg{display:block}.wrap{max-width:1160px;margin:auto;padding:0 24px}
+
+header{background:var(--red);color:#fff}header .wrap{display:flex;align-items:center;gap:8px;min-height:72px}header h1{font-size:24px;flex:1}
+header button{background:#fff}header claude-share{--claude-color:#fff}
+.say{display:flex;flex-wrap:wrap;gap:8px}
+.mini{position:relative;background:#fff;height:300px;overflow:hidden;border:1px solid var(--line)}
+#sample{height:150px;display:grid;place-items:center;overflow:hidden;padding:8px 24px;text-align:center;background:var(--paper);color:var(--word);border:1px solid var(--line)}#sample p{font-size:calc(34px*var(--size));line-height:1.3}
+.look{display:flex;flex-wrap:wrap;gap:24px 40px}.look>div{display:grid;gap:8px}.look button{min-width:44px}.look button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}.look .dot{width:44px;padding:0;border:1px solid var(--grey);background:var(--c)}.look .dot:hover{background:var(--c)}.look .dot:disabled{opacity:.2}
+.folds{border-bottom:1px solid var(--line);margin-bottom:40px}details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;font-size:20px;padding:16px 0;min-height:44px}.in{display:grid;gap:16px;padding-bottom:24px}
+textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--grey);border-radius:6px;color:var(--ink);background:#fff;resize:vertical}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-block:40px}
+.ways>div{padding-inline-end:40px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}.ways>div+div{padding-inline:40px 0;border-inline-start:1px solid var(--line)}
+.ways h2{font-size:32px}.part h2{font-size:28px}.ways .row{margin-top:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.part{border-top:1px solid var(--line);padding-block:40px;display:grid;gap:16px}
+.list{display:grid}.list>div{display:grid;align-items:center;gap:16px;padding-block:16px;border-bottom:1px solid var(--line)}
+#mine>div{grid-template-columns:72px minmax(0,1fr) auto}#mine .do{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}#mine .hit{background:var(--pale)}#mineSay{font-size:24px;font-weight:700;color:var(--red)}#mineSay:empty{display:none}#mine img{width:72px;height:56px;object-fit:contain}
+#cues>div{grid-template-columns:200px minmax(0,1fr)}#cues h3{font-size:18px}#cues label{display:grid;gap:4px;margin-top:8px}
+.thumb{position:relative;overflow:hidden;border:1px solid var(--line);direction:ltr}
+.note{background:var(--pale);padding:16px;border-radius:6px}.err{color:var(--red);font-weight:700}
+
+.dev{flex:1 1 260px;max-width:520px;display:flex;align-items:center;gap:8px}.dev span{flex:none}.meter{height:24px;max-width:680px;background:var(--pale);border-radius:6px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--red)}#micSay:empty{display:none}
+
+/* stage */
+#stage{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:#fff;overflow:hidden}
+#board{position:relative;flex:1 1 0;overflow:hidden;transition:background-color .4s}
+#deck{position:absolute;inset:0;direction:ltr}#deck .hold{position:absolute;opacity:0;transition:opacity .45s}#deck .hold.on{opacity:1}
+.layer{position:absolute;inset:0;pointer-events:none;direction:ltr}
+.ob{position:absolute;transform:translate(-50%,-50%);transition:left .4s,top .4s,width .4s,height .4s;animation:pop .35s cubic-bezier(.2,1.5,.5,1)}
+.ob svg,.ob img{width:100%;height:100%;object-fit:contain}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+#words{background:var(--paper);color:var(--word);border-top:1px solid var(--line);flex:0 0 26%;display:flex;align-items:center;justify-content:center;padding:16px 5%;overflow:hidden;transition:flex-basis .45s;text-align:center;font-weight:500;line-height:1.35}#words b,#sample b{font-weight:700;font-size:1.28em}
+#words p{font-size:calc(clamp(24px,4.6vmin,56px)*var(--size));max-width:28em}
+.alone #words{flex-basis:100%}.alone #words p{font-size:calc(clamp(32px,8vmin,110px)*var(--size));max-width:16em}
+.deck #words{flex-basis:15%;padding-block:8px}.deck #words p{font-size:calc(clamp(20px,3.4vmin,40px)*min(var(--size),1.35));max-width:none}
+#words .soft{opacity:.75}
+#bar{background:#fff;border-top:1px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;transition:margin .3s}
+#stage.quiet{cursor:none}#stage.quiet #bar{margin-bottom:calc(-1*var(--barh,61px))}
+#bar .push{margin-inline-start:auto}#mic{min-width:180px}#mic i{width:12px;height:12px;border-radius:50%;background:currentColor;opacity:.5}#mic.on.voice i{opacity:1;transform:scale(1.5)}#mic i{transition:transform .15s}
+#hint{flex:1 1 160px;color:var(--grey);line-height:1.3}
+#more{position:absolute;inset-inline-end:16px;bottom:calc(var(--barh,61px) + 8px);width:min(420px,calc(100% - 32px));max-height:calc(100% - var(--barh,61px) - 24px);overflow:auto;background:#fff;border:1px solid var(--grey);border-radius:6px;padding:16px;display:grid;gap:16px;z-index:2}
+#more label{display:grid;gap:4px}#more label.tick{display:flex;gap:12px;align-items:center;min-height:44px}#more input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+#more ul{margin:0;padding-inline-start:20px}
+#blocked{position:absolute;inset:0 0 var(--barh,61px);background:#fff;display:grid;place-content:center;justify-items:center;gap:24px;padding:24px;text-align:center;z-index:1}#blocked h2{font-size:clamp(28px,4vw,44px);color:var(--red)}#blocked p{max-width:34em;font-size:20px;overflow-wrap:anywhere}#blockedL:empty{display:none}
+#off{position:absolute;inset-inline-end:16px;top:12px;background:#fff;color:var(--grey);border:1px solid var(--line);border-radius:6px;padding:4px 12px;font-size:15px;z-index:3}.alone #off{position:fixed}
+/* big moments: the caption colours turned around */
+.scene{position:absolute;inset:0;background:var(--word);color:var(--paper);overflow:hidden}
+.sc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:.3em;padding:.35em .6em;text-align:center;line-height:1.25;font-weight:700}.sc p{margin:0;max-width:100%;overflow-wrap:break-word}
+.w{display:inline-block;white-space:pre;animation:word .5s cubic-bezier(.2,1.6,.4,1) backwards}@keyframes word{from{transform:scale(.3) translateY(.4em);opacity:0}}
+.sc.point .big{animation:throb .7s .15s ease-out}@keyframes throb{40%{transform:scale(1.07)}}
+.sc .rule{width:3em;height:.12em;background:currentColor;animation:grow .8s backwards}@keyframes grow{from{width:0}}
+.sc.quote,.sc.question{gap:0}.sc .mark{line-height:.9;font-size:1.3em;opacity:.35}.sc.quote .mark{height:.6em}.sc.quote .big{font-weight:500}
+.sc.compare{flex-direction:row;padding:0;gap:0;align-items:stretch}.half{flex:1 1 0;display:grid;place-items:center;padding:.3em}.half p{max-width:100%}.half+.half{background:var(--paper);color:var(--word)}.half:first-child{animation:left .5s}.half+.half{animation:right .5s}@keyframes left{from{transform:translateX(-100%)}}@keyframes right{from{transform:translateX(100%)}}[dir=rtl] .half:first-child{animation-name:right}[dir=rtl] .half+.half{animation-name:left}
+.sc.list,.sc.summary{align-items:stretch;gap:.25em;padding:.5em 1em}.sc h2{font-size:1.1em}.li{display:grid;grid-template-columns:1.5em minmax(0,1fr);gap:.4em;align-items:center;text-align:start;animation:word .45s backwards}.li b{width:1.5em;height:1.5em;border-radius:50%;background:var(--paper);color:var(--word);display:grid;place-items:center;line-height:1}.sc.list .li:not(.now){opacity:.55}.li p{font-weight:700}
+.num{font-size:1.9em;line-height:1;font-variant-numeric:tabular-nums;direction:ltr}.track{width:70%;height:.28em;border:2px solid currentColor;direction:ltr}.track i{display:block;height:100%;width:0;background:currentColor;transition:width 1.3s cubic-bezier(.2,.8,.3,1)}
+.clock{width:2.4em;height:2.4em;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(closest-side,var(--word) 86%,transparent 87%),conic-gradient(var(--paper) var(--p),transparent 0)}.clock b{font-size:1em;font-variant-numeric:tabular-nums}.question .clock{font-size:.8em;margin-top:.3em}.clock.done{width:auto;height:auto;background:none;animation:throb .5s 3}
+.confetti{position:absolute;inset:0;pointer-events:none}
+
+/* slides */
+.sl{position:absolute;transform-origin:0 0;overflow:hidden;color:#000;font-family:Calibri,Carlito,Arial,sans-serif;font-weight:400;left:0;top:0}
+.sl .bx{position:absolute}.sl .tx{position:absolute;inset:0;display:flex;flex-direction:column;overflow-wrap:break-word}.sl .pp{white-space:pre-wrap}
+.sl table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}.sl td{border:1px solid #fff;padding:5px 10px;vertical-align:middle}
+.sl .gap{position:absolute;inset:0;border:2px dashed #999;display:grid;place-items:center;color:#666;font-size:24px}
+.sl [data-p]{transition:opacity .3s}.sl.spot [data-p]:not(.now){opacity:.38}
+@media(max-width:760px){.ways{grid-template-columns:minmax(0,1fr)}.mini{height:240px}.ways>div,.ways>div+div{padding:0;border:0}.ways>div+div{border-top:1px solid var(--line);margin-top:24px;padding-top:24px}#cues>div{grid-template-columns:minmax(0,1fr)}header h1{font-size:20px}.wrap{padding-inline:16px}#hint{order:9;flex-basis:100%}#hint:empty{display:none}#mic{min-width:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="home">
+  <header><div class="wrap"><h1 data-t="title"></h1><button id="install" data-t="install" hidden></button><button id="lang"></button></div></header>
+  <main class="wrap">
+    <div class="ways">
+      <div><h2 data-t="freeH"></h2><p data-t="freeP"></p><div class="row"><button class="main" id="goFree" data-t="freeB"></button></div></div>
+      <div><h2 data-t="deckH"></h2><p data-t="deckP"></p><p class="err" id="deckErr" role="alert" hidden></p><div class="row"><label class="btn main"><span id="pickT" data-t="deckB"></span><input type="file" id="file" accept=".pptx,.pdf"></label></div></div>
+    </div>
+    <section class="part" id="ready" hidden>
+      <div class="row"><h2 id="deckName" style="flex:1 1 200px"></h2><button class="main" id="goDeck" data-t="present"></button><button id="dropDeck" data-t="remove"></button></div>
+      <div class="note" id="lost" hidden><p id="lostT"></p></div>
+      <details><summary data-t="slidesH"></summary><div class="in">
+        <p data-t="cueP"></p>
+        <div class="row"><label class="btn"><span data-t="exactB"></span><input type="file" id="exact" accept=".pdf"></label><span class="grey" id="exactT" data-t="exactP"></span></div>
+        <div class="list" id="cues"></div></div></details>
+    </section>
+    <section class="part">
+      <h2 data-t="lookH"></h2>
+      <div id="sample"><p id="sampleT" dir="auto"></p></div>
+      <div class="look">
+        <div role="group" aria-labelledby="l1"><b id="l1" data-t="sizeL"></b><div class="row" id="sizes"></div></div>
+        <div role="group" aria-labelledby="l2"><b id="l2" data-t="inkL"></b><div class="row" id="inks"></div></div>
+        <div role="group" aria-labelledby="l3"><b id="l3" data-t="paperL"></b><div class="row" id="papers"></div></div>
+      </div>
+    </section>
+    <div class="folds">
+      <details id="minePart"><summary data-t="mineH"></summary><div class="in"><p data-t="mineP"></p>
+      <div class="list" id="mine"></div>
+      <div class="row"><label class="btn"><span data-t="mineB"></span><input type="file" id="photos" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label><button id="chatB" hidden></button><button id="tryMine" hidden></button></div>
+      <p id="mineSay" role="status"></p>
+</div></details>
+      <details id="boldPart"><summary data-t="boldH"></summary><div class="in"><p data-t="boldP" id="boldP"></p><textarea id="bold" rows="4" dir="auto" aria-labelledby="boldP"></textarea><div><button id="boldReset" data-t="boldR"></button></div></div></details>
+      <details id="micPart"><summary data-t="micH"></summary><div class="in"><p data-t="micP"></p>
+      <div class="row"><button id="check"></button><label id="devL" class="dev" hidden><span class="grey" data-t="devL"></span><select id="dev"></select></label></div>
+      <div id="meter" class="meter" hidden><i></i></div>
+      <p id="micSay" role="status"></p>
+</div></details>
+      <details id="demoPart"><summary data-t="demoH"></summary><div class="in"><div class="say" id="try"></div><div class="mini"><div class="layer" id="mini"></div><div class="scene" id="miniScene"></div></div></div></details>
+    </div>
+    <div id="bugs" style="margin-bottom:40px"></div>
+    <p class="grey" style="padding-bottom:40px"><span data-t="about"></span> <a href="https://github.com/jdecked/twemoji" style="color:inherit">Twemoji</a>, CC BY 4.0.</p>
+  </main>
+</div>
+
+<div id="stage" hidden>
+  <div id="board"><div id="deck"></div><div class="layer" id="things"></div><div class="scene" id="scene"></div><span id="off" data-t="picsOff" hidden></span></div>
+  <div id="words" aria-live="off"><p id="said" dir="auto"></p></div>
+  <div id="more" hidden>
+    <label><span data-t="typeL"></span><input type="text" id="typed" dir="auto" autocomplete="off"></label>
+    <label><span data-t="hearL"></span><select id="hear"><option value="ar-KW">العربية</option><option value="en-US">English</option></select></label>
+    <label class="deckOnly"><span data-t="followL"></span><select id="follow"><option value="any" data-t="fAny"></option><option value="next" data-t="fNext"></option><option value="off" data-t="fOff"></option></select></label>
+    <label class="tick deckOnly"><input type="checkbox" id="spot" checked><span data-t="spotL"></span></label>
+    <label class="tick"><input type="checkbox" id="pics" checked><span data-t="picsL"></span></label>
+    <label class="tick"><input type="checkbox" id="fx" checked><span data-t="fxL"></span></label>
+    <label class="tick"><input type="checkbox" id="cap" checked><span data-t="capL"></span></label>
+    <div><b data-t="canSay"></b><ul id="help"></ul></div>
+  </div>
+  <div id="blocked" role="alert" hidden><h2 data-t="blocked"></h2><p id="why"></p><p id="blockedL" dir="ltr"></p><div class="row"><button class="main" id="copy"></button><button id="typeI" data-t="typeI"></button></div></div>
+  <div id="bar">
+    <button class="main" id="mic" aria-pressed="false"><i></i><span id="micT"></span></button>
+    <button id="undo" data-t="undo"></button><button id="clear" data-t="clear"></button>
+    <span class="row deckOnly"><button id="prev" data-t="prev"></button><b id="count"></b><button id="next" data-t="next"></button></span>
+    <span id="hint" role="status"></span>
+    <button id="moreB" data-t="more" aria-expanded="false" class="push"></button><button id="full" data-t="full"></button><button id="close" data-t="close"></button>
+  </div>
+</div>
+<script src="pictures.js"></script>
+<script src="talk.js"></script>
+<script src="pptx.js"></script>
+<script src="scenes.js"></script>
+<script src="spotter.js"></script>
+<script src="bugs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
