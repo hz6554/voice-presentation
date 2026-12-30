@@ -164,7 +164,8 @@ const AR_SHAPE = table({rect:'مستطيل مستطيلات', square:'مربع �
 const AR_SIZE = table({'1.5':'كبير كبيرة كبار', '2.1':'ضخم ضخمة عملاق عملاقة', '0.6':'صغير صغيرة صغار', '0.4':'صغنون'});
 const AR_NUM = table({1:'واحد واحدة', 2:'اثنين اثنان ثنتين اثنتان اثنتين', 3:'ثلاث ثلاثة', 4:'أربع أربعة', 5:'خمس خمسة', 6:'ست ستة', 7:'سبع سبعة', 8:'ثمان ثماني ثمانية', 9:'تسع تسعة', 10:'عشر عشرة'});
 const AR_ORD = table({first:'أولى أول', 2:'ثانية ثاني', 3:'ثالثة ثالث', 4:'رابعة رابع', 5:'خامسة خامس', 6:'سادسة سادس', 7:'سابعة سابع', 8:'ثامنة ثامن', 9:'تاسعة تاسع', 10:'عاشرة عاشر', next:'تالية تالي قادمة جاية', previous:'سابقة سابق قبلها', last:'أخيرة أخير'});
-const AR_DRAW = set('ارسم ارسمي ارسموا ارسملي اعرض اعرضي أظهر أظهري ضع ضعي حط حطي سو سوي اعمل اعملي اصنع أضف أضيفي ضيف ضيفي عطني أعطني عطنا أعطنا طلع طلعي هات جيب شوف شوفوا انظروا انظر إليكم أريكم أوريكم وريني ورنا صورة');
+const AR_DRAW = set('ارسم ارسمي ارسموا ارسملي اعرض اعرضي أظهر أظهري ضع ضعي حط حطي سو سوي اعمل اعملي اصنع أضف أضيفي ضيف ضيفي عطني أعطني عطنا أعطنا طلع طلعي هات جيب شوف شوفوا انظروا انظر إليكم أريكم أوريكم وريني ورنا صورة حطوا طلعوا ضعوا أضيفوا اعرضوا وروني وروهم ورهم راوهم بوريكم أوريكم براويكم طالع طالعوا طالعي');
+const AR_LETS = set('خل خلنا خلونا خلني تعالوا');      // خلونا نشوف الأسد
 const AR_THIS = set('هذا هذه هذي هاذي هاذا هاي هنا هناك عندي عندنا لدي لدينا معي');   // needs a noun without "ال": هذه تفاحة, not هذا الكتاب
 const AR_FILL = set('لي لنا لكم الآن على شكل كلمة لون لونه لونها باللون بلون اللون جدا شوي صورة رسمة');
 const AR_SLIDE = set('شريحة الشريحة سلايد السلايد صفحة الصفحة للشريحة');
@@ -233,6 +234,7 @@ function parseAr(text, dict) {
     let w = t[i], m; const next = t[i + 1];
     if (['تراجع','تراجعي','الغ','الغي'].includes(w)) { push({op: 'undo'}, i + 1); continue; }
     if (AR_SLIDE.has(w)) {
+      if (['اللي', 'الي', 'التي'].includes(next) && /^(بعد|قبل)(ها|ه)?$/.test(t[i + 2] || '')) { push({op: 'slide', to: t[i + 2][0] === 'ب' ? 'next' : 'previous'}, i + 3); continue; }
       const j = ['رقم','ال'].includes(next) ? i + 2 : i + 1, o = AR_ORD.get(bare(t[j] || '')), n = num(t[j]), asked = AR_GO.has(t[i - 1]) || w.startsWith('لل');
       if (o === 'next' || o === 'previous') { push({op: 'slide', to: o}, j + 1); continue; }
       if (o && asked) { push({op: 'slide', to: o === 'first' || o === 'last' ? o : +o}, j + 1); continue; }
@@ -243,6 +245,8 @@ function parseAr(text, dict) {
     if ((m = AR_ERASE.exec(w))) {
       if (m[1]) { push({op: 'remove', target: 'last'}, i + 1); continue; }
       if (AR_ALL.has(next)) { push({op: 'clear'}, next === 'كل' && t[i + 2] ? i + 3 : i + 2); continue; }
+      if (['الصوره', 'هالصوره', 'الرسمه', 'الشكل'].includes(next)) { push({op: 'remove', target: 'last'}, i + 2); continue; }
+      if (next === 'الصور') { push({op: 'clear'}, i + 2); continue; }
       const g = target(i + 1); if (g) { push({op: 'remove', target: g.target}, g.end); continue; }
     }
     if ((m = AR_SCALE.exec(w))) {
@@ -261,7 +265,8 @@ function parseAr(text, dict) {
         const p = spot(g.end); if (p) { push({op: 'move', target: g.target, pos: p.pos}, p.end); continue; }
       }
     }
-    const r = AR_DRAW.has(w) ? thing(i + 1) : AR_THIS.has(w) ? thing(i + 1, false) : null;
+    if (/^هال../.test(next || '') && AR_DRAW.has(w)) { const keep = t[i + 1]; t[i + 1] = keep.slice(1); if (!named(i + 1)) t[i + 1] = keep; }   // شوفوا هالأسد
+    const r = AR_DRAW.has(w) || (w === 'نشوف' && AR_LETS.has(t[i - 1])) ? thing(i + 1) : AR_THIS.has(w) ? thing(i + 1, false) : null;
     if (r) {
       push(r.cmd, r.end);
       // تفاحة وموزة
@@ -392,21 +397,22 @@ function distinctive(slides) {              // readable cue words per slide
 // moments(text) > [{type, from, to, body, ...}] in order. from/to count words, so the caller knows which words were used.
 // Patterns are written plainly and folded like the speech is, so spelling differences and Gulf forms match.
 const re = p => new RegExp('(?:^| )(?:[وف] ?)?(?:' + fold(p) + ')(?= |$)', 'g');
-const SAID = '(?:قلته|قلت|قلتها|قلناه|قلنا|أقوله|أقول|بقوله|بقول|راح أقوله|سأقوله|ذكرته)', THISONE = '(?:هالكلام|هذا الكلام|هالنقطة|هذي النقطة|هذه النقطة|هالجملة|هذي الجملة|هذه الجملة|هذي|هذه)';
+const SAID = '(?:قلته|قلت|قلتها|قلناه|قلنا|أقوله|أقول|بقوله|بقول|راح أقوله|سأقوله|ذكرته)', THISONE = '(?:هالشي|هالشيء|هذا الشي|هذا الشيء|هالكلام|هذا الكلام|هالنقطة|هذي النقطة|هذه النقطة|هالجملة|هذي الجملة|هذه الجملة|هذي|هذه)';
 const CUES = [
-  ['point', re(`(?:ركز|ركزي|ركزوا|ركزو|انتبه|انتبهي|انتبهوا|انتبهو|خلوا بالكم|خلو بالكم|ديروا بالكم|ديرو بالكم|اسمعوا|اسمعو)(?: معي| معاي| زين)*(?: على| ل| من| في)? (?:(?:اللي|الي|لي|ما|الذي) ${SAID}|للي ${SAID}|${THISONE})`)],
-  ['point', re('(?:(?:خلني|خليني|خلوني|دعوني|دعني|راح|سوف) )?(?:أعيد|أعيدها|أكرر|أكررها|نعيد|نكرر|بعيد|بعيدها|بكرر|بكررها)(?: لكم| عليكم| مرة ثانية| مرة أخرى| مرة ثالثة| وأقول| الكلام| كلامي)*')],
+  ['point', re(`(?:ركز|ركزي|ركزوا|ركزو|انتبه|انتبهي|انتبهوا|انتبهو|خلوا بالكم|خلو بالكم|ديروا بالكم|ديرو بالكم|اسمعوا|اسمعو|تركزون|تنتبهون)(?: معي| معاي| زين)*(?: على| ل| من| في)? (?:(?:اللي|الي|لي|ما|الذي) ${SAID}|للي ${SAID}|${THISONE})`)],
+  ['point', re('(?:(?:خلني|خليني|خلوني|دعوني|دعني|راح|سوف) )?(?:أعيد|أعيدها|أكرر|أكررها|نعيد|نكرر|بعيد|بعيدها|بكرر|بكررها)(?: وأكرر| وأكررها| وبكرر| ونكرر| لكم| عليكم| مرة ثانية| مرة أخرى| مرة ثالثة| وأقول| الكلام| كلامي)*')],
   ['point', re('أقولها(?: لكم)?(?: مرة ثانية| مرة أخرى| وأكررها)+|أقول(?: لكم)?(?: مرة ثانية| مرة أخرى)')],
   ['point', re('(?:مثل ما|زي ما|كما|مثلما|شلون ما|على ما) (?:قلت|قلنا|ذكرت|ذكرنا)(?: لكم| قبل| قبل شوي| سابقا| من قبل)*')],
   ['point', re(`(?:حطوها|خلوها|حطوا|حطو|خلوا|خلو)(?: ${THISONE})? (?:في |ب)?(?:بالكم|راسكم|رأسكم)|(?:احفظوا|احفظو|اكتبوا|اكتبو|سجلوا|سجلو|لا تنسوا|لا تنسون)(?: عندكم)? ${THISONE}`)],
   ['point', re('(?:focus on|listen to|remember) what (?:i|im)(?: just)? (?:said|saying|am saying)|(?:let me|i will|ill|i) (?:repeat|say it again|say that again)(?: that| this| it)?|as i said(?: before| earlier)?|(?:remember|note|listen to) this|write this down')],
+  ['point', re('الزبدة(?: هي| إن| أن)?|(?:الخلاصة|خلاصة الكلام|المختصر)(?: هي| هو| إن| أن)|(?:يعني )?بالمختصر')],
   ['title', re('عنوان (?:درسنا|محاضرتنا|حديثنا|الدرس|المحاضرة|اليوم)(?: اليوم)?(?: هو)?|(?:موضوعنا|موضوع|درسنا|حديثنا)(?: اليوم)(?: هو| عن)?|(?:todays|our) (?:topic|title)(?: today)? is|the title is')],
-  ['question', re('(?:عندي|عندنا)(?: لكم)? سؤال(?: لكم)?|السؤال هو|سؤالي(?: لكم)?(?: هو)?|سؤال اليوم(?: هو)?|أسألكم(?: سؤال)?|سؤال لكم|(?:my|the) question is|i have a question(?: for you)?|heres a question|here is a question')],
+  ['question', re('(?:عندي|عندنا)(?: لكم)? سؤال(?: لكم)?|السؤال هو|سؤالي(?: لكم)?(?: هو)?|سؤال اليوم(?: هو)?|(?:أسألكم|بسألكم|أسألكم أنا)(?: سؤال)?|سؤال لكم|(?:my|the) question is|i have a question(?: for you)?|heres a question|here is a question')],
   ['quote', re('اقتباس|أقتبس|(?:قال|يقول) (?:الشاعر|المثل|الحكيم)|المثل يقول|الحكمة تقول|as the saying goes|quote')],
   ['compare', re('(?:قارن|قارنوا|قارنو|نقارن|مقارنة|الفرق|فرق) (?:ما )?بين|(?:compare|comparing)|the difference between')],
   ['summary', re('(?:اعرض|اعرضوا|أظهر|عطنا|أعطنا|عطني|شوفوا) (?:لنا )?(?:ال)?(?:ملخص|خلاصة)|(?:خلنا|خلونا|دعونا|تعالوا) نلخص|نلخص(?: الكلام| الدرس| ما سبق)|(?:show|heres|here is)(?: us| me)? (?:the|a) summary|lets recap|lets sum up|to sum up')],
-  ['party', re('(?:ألف )?مبروك|صفقوا|صفقو|تصفيق حار|congratulations|(?:big )?round of applause')],
-  ['picturesOff', re('(?:وقف|أوقف|وقفوا|سكر|طفي|طفئ|بدون|بلا) (?:ال)?صور|(?:pictures|images|photos) off|(?:stop|no|turn off)(?: the)? (?:pictures|images|photos)')],
+  ['party', re('(?:ألف )?مبروك|عفية عليكم|كفو عليكم|صفقوا|صفقو|تصفيق حار|congratulations|(?:big )?round of applause')],
+  ['picturesOff', re('(?:وقف|أوقف|وقفوا|سكر|طفي|طفئ|بطل|وقفي|بدون|بلا|لا تطلع|لا تعرض) (?:ال)?صور|(?:pictures|images|photos) off|(?:stop|no|turn off)(?: the)? (?:pictures|images|photos)')],
   ['picturesOn', re('(?:شغل|شغلوا|رجع|رجعوا|افتح|فعل) (?:ال)?صور|(?:pictures|images|photos) on|(?:start|turn on)(?: the)? (?:pictures|images|photos)')]
 ];
 const ORDERS = [
@@ -414,7 +420,7 @@ const ORDERS = [
   ['ثالثا|ثالث شي|ثالث شيء|النقطة الثالثة', 'thirdly|third point|point three|number three'], ['رابعا|رابع شي|رابع شيء|النقطة الرابعة', 'fourthly|fourth point|point four|number four'],
   ['خامسا|خامس شي|خامس شيء|النقطة الخامسة', 'fifthly|fifth point|point five|number five'], ['سادسا|سادس شي|سادس شيء|النقطة السادسة', 'sixth point|point six|number six'], ['سابعا|سابع شي|سابع شيء|النقطة السابعة', 'seventh point|point seven|number seven']
 ].map(x => re(x.join('|')));
-const LAST = re('أخيرا|وأخيرا|finally|lastly');
+const LAST = re('أخيرا|وأخيرا|وآخر شي|وآخر شيء|finally|lastly');
 const TENS = {عشر:10, عشره:10, عشرين:20, عشرون:20, ثلاثين:30, ثلاثون:30, اربعين:40, اربعون:40, خمسين:50, خمسون:50, ستين:60, ستون:60, سبعين:70, سبعون:70, ثمانين:80, ثمانون:80, تسعين:90, تسعون:90, ميه:100, مايه:100, خمس:5, خمسه:5, ثلاث:3, ثلاثه:3, ten:10, twenty:20, thirty:30, forty:40, fifty:50, sixty:60, seventy:70, eighty:80, ninety:90, five:5, three:3};
 const amount = w => { const m = /^(\d+)$/.exec(w || ''); return m ? +m[1] : TENS[w] || 0; };
 const LEAD = new Set(['ان', 'انه', 'هو', 'هي', 'وهو', 'وهي', 'that', 'is', 'و', 'اقول', 'يا', 'and']);
@@ -434,6 +440,7 @@ function moments(text) {
     else if (/(تنازلي|تنازليا|count ?down)( من| from)?$/.test(before)) hits.push({type: 'count', from: i, to: i + 1, seconds: Math.min(600, v)});
   });
   t.forEach((w, i) => { if (['دقيقه', 'minute'].includes(w) && ['معكم', 'معاكم', 'لكم', 'عندكم', 'one', 'a'].includes(t[i - 1]) && (t[i - 1] !== 'a' || t[i - 2] === 'have')) hits.push({type: 'count', from: i, to: i + 1, seconds: 60}); });
+  t.forEach((w, i) => { if (['نص', 'نصف'].includes(w) && t[i + 1] === 'دقيقه' && ['معكم', 'معاكم', 'لكم', 'عندكم'].includes(t[i - 1])) hits.push({type: 'count', from: i, to: i + 2, seconds: 30}); });
   hits.sort((a, b) => a.from - b.from || b.to - a.to);
   const out = []; for (const h of hits) { const p = out[out.length - 1]; if (p && h.from < p.to) continue; if (p && p.type === 'question' && h.type === 'number') continue; out.push(h); }
   const CAP = {point: 12, title: 8, question: 16, quote: 24, item: 9, compare: 9};

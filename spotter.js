@@ -71,7 +71,7 @@ class Track {
     this.k++; const len = this.k - s[n - 1]; return len > n * .55 && len < n * 1.8 ? c[n - 1] / l[n - 1] : Infinity;
   }
 }
-const best = (tpl, seq, code) => { const k = new Track(tpl); let m = Infinity; for (const v of seq) m = Math.min(m, k.push(v, v.ref ??= near(v, code))); return m; };
+const best = (tpl, seq, code) => { const k = new Track(tpl); let m = Infinity; for (const v of seq) m = Math.min(m, k.push(v, (v['ref' + tpl.kind] ??= near(v, code[tpl.kind])))); return m; };
 
 function trim(raw) {                        // cut the quiet ends off a recording
   const db = raw.map(r => r[CEP]), top = Math.max(...db), low = [...db].sort((a, b) => a - b)[Math.floor(db.length * .1)], th = Math.max(low + (top - low) * .3, top - 30); let a = db.findIndex(x => x > th), b = db.length - 1; while (b > a && db[b] <= th) b--;
@@ -79,21 +79,32 @@ function trim(raw) {                        // cut the quiet ends off a recordin
 }
 const features = pcm => trim(new Front().push(pcm));
 
-// words: [{id, takes: [raw rows]}], talk: raw rows of ordinary speech (optional). Works out how close a match must be.
+// The same recording as it would sound in an echoing hall, so that a word recorded in a small room is still known there.
+function hall(x, seconds = .6, wet = .6) {
+  let seed = 41; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, taps = [], n = Math.round(seconds * .6 * RATE), y = Float32Array.from(x); let e = 0;
+  for (let t = 160; t < n; t += Math.ceil(rnd() * 22)) { const g = (rnd() < .5 ? -1 : 1) * Math.exp(-6.9 * t / (seconds * RATE)); taps.push([t, g]); e += g * g; }
+  const k = wet / Math.sqrt(e); for (const [t, g] of taps) { const a = g * k; for (let i = t; i < x.length; i++) y[i] += x[i - t] * a; } return y;
+}
+const both = (pcm, cut) => { const f = x => cut ? features(x) : new Front().push(x); return {dry: f(pcm), wet: f(hall(pcm))}; };
+
+// words: [{id, takes}], talk: ordinary speech. A take, like the talk, is {dry, wet}, or bare rows from an older recording. Works out how close a match must be.
 function learn(words, talk) {
   words = words.filter(w => w.takes && w.takes.length > 1); if (!words.length) return null;
-  const all = [...words.flatMap(w => w.takes.flat()), ...(talk || [])], g = new Gate(), use = all.filter(r => g.push(r[CEP]) || !talk), mean = new Float32Array(CEP), dev = new Float32Array(CEP);
-  for (const r of use) for (let c = 0; c < CEP; c++) mean[c] += r[c] / use.length; for (const r of use) for (let c = 0; c < CEP; c++) dev[c] += (r[c] - mean[c]) ** 2 / use.length; for (let c = 0; c < CEP; c++) dev[c] = Math.sqrt(dev[c]) || 1;
-  const peakOf = t => { const s = t.map(r => r[CEP]).sort((a, b) => b - a); return s[Math.floor(s.length * .1)]; };
-  const W = words.map(w => ({id: w.id, t: w.takes.map(x => rows(x, mean, dev, peakOf(x)))})), quiet = Array.from({length: 12}, () => { const v = new Float32Array(DIM); v[DIM - 1] = -1.8; return v; });
-  const speech = talk && talk.length > 100 ? rows(talk, mean, dev, peakOf(talk)) : null;
-  const code = sounds([...W.flatMap(w => w.t.flat()), ...(speech || [])]);
-  for (const w of W) {
-    const score = seq => { const s = w.t.filter(t => t !== seq).map(t => best(t, [...quiet, ...seq, ...quiet], code)).sort((a, b) => a - b); return (s[0] + (s[1] ?? s[0])) / 2; };
-    w.own = w.t.map(score).sort((a, b) => a - b)[Math.floor((w.t.length - 1) / 2)]; w.far = Math.min(...W.filter(o => o !== w).flatMap(o => o.t.map(score)), speech ? score(speech) : Infinity);
-    const far = isFinite(w.far) ? w.far : .14; w.max = Math.max(.06, Math.min(.112, far * .8)); w.clear = far / w.own; w.short = Math.min(...w.t.map(t => t.length)) < 28;
+  const kinds = ['dry', 'wet'], of = (x, k) => !x ? null : Array.isArray(x) ? k === 'dry' ? x : null : x[k], sets = {}, dev = new Float32Array(CEP);
+  for (const k of kinds) {                  // each kind is measured against its own average
+    const all = [...words.flatMap(w => w.takes.flatMap(t => of(t, k) || [])), ...(of(talk, k) || [])]; if (!all.length) continue;
+    const g = new Gate(), use = all.filter(r => g.push(r[CEP]) || !talk), mean = new Float32Array(CEP); for (const r of use) for (let c = 0; c < CEP; c++) mean[c] += r[c] / use.length;
+    if (k === 'dry') { for (const r of use) for (let c = 0; c < CEP; c++) dev[c] += (r[c] - mean[c]) ** 2 / use.length; for (let c = 0; c < CEP; c++) dev[c] = Math.sqrt(dev[c]) || 1; } sets[k] = mean;
   }
-  return {W, mean, dev, code};
+  const peakOf = t => { const s = t.map(r => r[CEP]).sort((a, b) => b - a); return s[Math.floor(s.length * .1)]; }, norm = (x, k) => of(x, k) && sets[k] ? rows(of(x, k), sets[k], dev, peakOf(of(x, k))) : null;
+  const W = words.map(w => { const t = []; w.takes.forEach((x, n) => { for (const k of kinds) { const v = norm(x, k); if (v) { v.take = n; v.kind = k; t.push(v); } } }); return {id: w.id, t}; }), quiet = Array.from({length: 12}, () => { const v = new Float32Array(DIM); v[DIM - 1] = -1.8; return v; });
+  const speech = kinds.map(k => norm(talk, k)).filter(x => x && x.length > 100), code = {}; for (const k of kinds) { const v = [...W.flatMap(w => w.t.filter(t => t.kind === k).flat()), ...(norm(talk, k) || [])]; if (v.length) code[k] = sounds(v); }
+  for (const w of W) {
+    const score = seq => { const s = w.t.filter(t => t.take !== seq.take || seq.kind === undefined || !w.t.includes(seq)).map(t => best(t, [...quiet, ...seq, ...quiet], code)).sort((a, b) => a - b); return (s[0] + (s[1] ?? s[0])) / 2; }, dry = w.t.filter(t => t.kind === 'dry');
+    w.own = dry.map(score).sort((a, b) => a - b)[Math.floor((dry.length - 1) / 2)]; w.far = Math.min(...W.filter(o => o !== w).flatMap(o => o.t.filter(t => t.kind === 'dry').map(score)), ...speech.map(score));
+    const far = isFinite(w.far) ? w.far : .14; w.max = Math.max(.06, Math.min(.112, far * .8)); w.clear = far / w.own; w.short = Math.min(...dry.map(t => t.length)) < 28;
+  }
+  return {W, mean: sets.dry, dev, code};
 }
 
 class Spotter {
@@ -102,9 +113,9 @@ class Spotter {
   row(r) {
     const loud = this.gate.push(r[CEP]); if (loud) for (let c = 0; c < CEP; c++) this.mean[c] += (r[c] - this.mean[c]) / Math.min(1500, 150 + this.heardRows); this.heardRows += loud;   // learns the room in the first seconds
     this.past.push(r); if (this.past.length < 5) return; if (this.past.length > 5) this.past.shift(); this.k++;
-    const v = rows(this.past, this.mean, this.m.dev, this.gate.peak - 6)[2], ref = near(v, this.m.code); let win = null;
+    const v = rows(this.past, this.mean, this.m.dev, this.gate.peak - 6)[2], ref = {}; for (const k in this.m.code) ref[k] = near(v, this.m.code[k]); let win = null;
     for (const w of this.w) {
-      w.k.forEach((k, i) => { const c = k.push(v, ref), l = w.last[i]; if (c < l[0] || this.k - l[1] > 12) { l[0] = c; l[1] = this.k; } });
+      w.k.forEach((k, i) => { const c = k.push(v, ref[k.t.kind]), l = w.last[i]; if (c < l[0] || this.k - l[1] > 12) { l[0] = c; l[1] = this.k; } });
       const s = w.last.map(l => l[0]).sort((a, b) => a - b), cost = (s[0] + (s[1] ?? s[0])) / 2, rel = cost / w.max;
       w.low = Math.min(w.low ?? 9, rel); if (rel < 1 && (!win || rel < win.rel)) win = {w, rel};
     }
@@ -114,17 +125,19 @@ class Spotter {
 }
 // Cuts one spoken word out of the microphone: waits for speech, then for half a second of quiet.
 class Taker {
-  constructor() { this.front = new Front(); this.gate = new Gate(); this.r = []; this.on = []; this.at = -1; this.off = 0; }
-  push(pcm) {                               // > the rows of a word, once it has been said
+  constructor() { this.front = new Front(); this.gate = new Gate(); this.x = new Float32Array(0); this.on = []; this.at = -1; this.off = 0; }
+  push(pcm) {                               // > the word, once it has been said
+    const x = new Float32Array(this.x.length + pcm.length); x.set(this.x); x.set(pcm, this.x.length); this.x = x;
     for (const r of this.front.push(pcm)) {
-      const loud = this.gate.push(r[CEP]) && this.gate.n > 25; this.r.push(r); this.on.push(loud);
-      if (this.at < 0) { if (this.on.slice(-12).filter(Boolean).length >= 9) { this.at = Math.max(0, this.r.length - 30); this.off = 0; } else if (this.r.length > 400) { this.r.shift(); this.on.shift(); } continue; }
-      this.off = loud ? 0 : this.off + 1; const long = this.r.length - this.at > 330;
-      if (this.off >= 45 || long) { const w = trim(this.r.slice(this.at)); this.r = []; this.on = []; this.at = -1; if (!long && w.length > 22) return w; }
+      const loud = this.gate.push(r[CEP]) && this.gate.n > 25; this.on.push(loud);
+      if (this.at < 0) { if (this.on.slice(-12).filter(Boolean).length >= 9) { this.at = Math.max(0, this.on.length - 30); this.off = 0; } continue; }
+      this.off = loud ? 0 : this.off + 1; const long = this.on.length - this.at > 330;
+      if (this.off >= 45 || long) { const w = this.x.slice(this.at * HOP, this.on.length * HOP), n = this.on.length - this.at; this.x = this.x.slice(this.on.length * HOP); this.on = []; this.at = -1; if (!long && n > 60) { const t = both(w, true); if (t.dry.length > 22) return t; } }
     }
+    if (this.at < 0 && this.on.length > 400) { const cut = this.on.length - 100; this.x = this.x.slice(cut * HOP); this.on = this.on.slice(cut); }
     return null;
   }
 }
-const api = {RATE, Taker, Front, Gate, Spotter, learn, features, trim, CEP};
+const api = {RATE, Taker, Front, Gate, Spotter, learn, features, both, hall, trim, CEP};
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Spot = api;
 })(typeof window !== 'undefined' ? window : globalThis);

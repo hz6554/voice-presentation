@@ -27,7 +27,7 @@ header button{background:#fff}header claude-share{--claude-color:#fff}
 .mini{position:relative;background:#fff;height:300px;overflow:hidden;border:1px solid var(--line)}
 #sample{height:150px;display:grid;place-items:center;overflow:hidden;padding:8px 24px;text-align:center;background:var(--paper);color:var(--word);border:1px solid var(--line)}#sample p{font-size:calc(34px*var(--size));line-height:1.3}
 .look{display:flex;flex-wrap:wrap;gap:24px 40px}.look>div{display:grid;gap:8px}.look button{min-width:44px}.look button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}.look .dot{width:44px;padding:0;border:1px solid var(--grey);background:var(--c)}.look .dot:hover{background:var(--c)}.look .dot:disabled{opacity:.2}
-.folds{border-bottom:1px solid var(--line);margin-bottom:40px}details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;font-size:20px;padding:16px 0;min-height:44px}.in{display:grid;gap:16px;padding-bottom:24px}
+#prepH{font-size:24px;margin-bottom:16px}#extra details:first-child{border-top:0}#bugs{margin-bottom:40px}#extra details details,#extra .in details summary{font-size:18px}details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;font-size:20px;padding:16px 0;min-height:44px}.in{display:grid;gap:16px;padding-bottom:24px}
 textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--grey);border-radius:6px;color:var(--ink);background:#fff;resize:vertical}
 .ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-block:40px}
 .ways>div{padding-inline-end:40px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}.ways>div+div{padding-inline:40px 0;border-inline-start:1px solid var(--line)}
@@ -103,30 +103,32 @@ textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--grey);borde
         <div class="row"><label class="btn"><span data-t="exactB"></span><input type="file" id="exact" accept=".pdf"></label><span class="grey" id="exactT" data-t="exactP"></span></div>
         <div class="list" id="cues"></div></div></details>
     </section>
-    <section class="part">
-      <h2 data-t="lookH"></h2>
-      <div id="sample"><p id="sampleT" dir="auto"></p></div>
-      <div class="look">
-        <div role="group" aria-labelledby="l1"><b id="l1" data-t="sizeL"></b><div class="row" id="sizes"></div></div>
-        <div role="group" aria-labelledby="l2"><b id="l2" data-t="inkL"></b><div class="row" id="inks"></div></div>
-        <div role="group" aria-labelledby="l3"><b id="l3" data-t="paperL"></b><div class="row" id="papers"></div></div>
-      </div>
-    </section>
+    <h2 id="prepH" data-t="prepH"></h2>
     <div class="folds">
       <details id="minePart"><summary data-t="mineH"></summary><div class="in"><p data-t="mineP"></p>
       <div class="list" id="mine"></div>
       <div class="row"><label class="btn"><span data-t="mineB"></span><input type="file" id="photos" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label><button id="chatB" hidden></button><button id="tryMine" hidden></button></div>
       <p id="mineSay" role="status"></p>
 </div></details>
-      <details id="boldPart"><summary data-t="boldH"></summary><div class="in"><p data-t="boldP" id="boldP"></p><textarea id="bold" rows="4" dir="auto" aria-labelledby="boldP"></textarea><div><button id="boldReset" data-t="boldR"></button></div></div></details>
+      <details id="lookPart"><summary data-t="lookH"></summary><div class="in">
+      <div id="sample"><p id="sampleT" dir="auto"></p></div>
+      <div class="look">
+        <div role="group" aria-labelledby="l1"><b id="l1" data-t="sizeL"></b><div class="row" id="sizes"></div></div>
+        <div role="group" aria-labelledby="l2"><b id="l2" data-t="inkL"></b><div class="row" id="inks"></div></div>
+        <div role="group" aria-labelledby="l3"><b id="l3" data-t="paperL"></b><div class="row" id="papers"></div></div>
+      </div>
+</div></details>
       <details id="micPart"><summary data-t="micH"></summary><div class="in"><p data-t="micP"></p>
       <div class="row"><button id="check"></button><label id="devL" class="dev" hidden><span class="grey" data-t="devL"></span><select id="dev"></select></label></div>
       <div id="meter" class="meter" hidden><i></i></div>
       <p id="micSay" role="status"></p>
 </div></details>
+      <details id="extra"><summary data-t="extraH"></summary><div class="in" style="gap:0;padding-inline-start:24px">
+      <details id="boldPart"><summary data-t="boldH"></summary><div class="in"><p data-t="boldP" id="boldP"></p><textarea id="bold" rows="4" dir="auto" aria-labelledby="boldP"></textarea><div><button id="boldReset" data-t="boldR"></button></div></div></details>
       <details id="demoPart"><summary data-t="demoH"></summary><div class="in"><div class="say" id="try"></div><div class="mini"><div class="layer" id="mini"></div><div class="scene" id="miniScene"></div></div></div></details>
+</div></details>
     </div>
-    <div id="bugs" style="margin-bottom:40px"></div>
+    <div id="bugs"></div>
     <p class="grey" style="padding-bottom:40px"><span data-t="about"></span> <a href="https://github.com/jdecked/twemoji" style="color:inherit">Twemoji</a>, CC BY 4.0.</p>
   </main>
 </div>
