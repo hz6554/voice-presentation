@@ -1,10 +1,10 @@
 // Screens, microphone, stage and saving. The language rules are in talk.js and the file readers in pptx.js.
 {
-const VERSION = 'v5';
+const VERSION = 'v6';
 const LINK = '';
 const $ = id => document.getElementById(id);
 const W = {
-  ar: {title:'العرض الصوتي', install:'تثبيت البرنامج', prepH:'جهّز قبل العرض (اختياري)', extraH:'المزيد من الخيارات', other:'English', demoH:'جرّب الأوامر', slidesH:'الشرائح والكلمات المفتاحية', lookH:'شكل الكلمات', sizeL:'حجم الخط', inkL:'لون الخط', paperL:'لون الخلفية', sizes:['صغير','متوسط','كبير','كبير جداً'], sample:'الأساس هو الصبر', boldH:'الكلمات المهمة', boldP:'تظهر هذه الكلمات بخط عريض وأكبر عندما تقولها، بكل أشكالها: الأساس، أساسي، والأساسية. أضف كلمة أو احذفها، وافصل بينها بفاصلة.', boldR:'إعادة القائمة الأصلية', colors:{'#ffffff':'أبيض','#111111':'أسود','#c8102e':'أحمر','#ffd23f':'أصفر','#1c3f94':'أزرق','#14532d':'أخضر'},
+  ar: {title:'العرض الصوتي', install:'تثبيت البرنامج', prepH:'جهّز قبل العرض (اختياري)', extraH:'المزيد من الخيارات', textH:'آيات وأحاديث ونصوص', textP:'اكتب النص أو الصقه كما تريده أن يظهر تماماً، أو أضف صورته. راجعه جيداً، فالبرنامج يعرضه كما هو ولا يصححه.', textQ:'يظهر النص عندما تقول اسمه، مثل «آية الصبر»، أو عندما تبدأ بقراءته. إذا لم أكن متأكداً فلا يظهر شيء. وأثناء القراءة لا تظهر الكلمات التي أسمعها، حتى لا يظهر خطأ في آية أو حديث.', textB:'إضافة نص', textI:'إضافة صورة نص', textN:'الاسم، مثل: آية الصبر', textW:'النص كما سيظهر', textS:'أول كلمات النص المكتوب في الصورة، لأتعرّف عليه (لا تظهر على الشاشة)', textTwo:'يوجد نص آخر بنفس الاسم، فلن يظهر أي منهما عند ذكر الاسم.', textNone:'اكتب النص أولاً.', shift:n=>`مفتاح Shift + ${n}`, other:'English', demoH:'جرّب الأوامر', slidesH:'الشرائح والكلمات المفتاحية', lookH:'شكل الكلمات', sizeL:'حجم الخط', inkL:'لون الخط', paperL:'لون الخلفية', sizes:['صغير','متوسط','كبير','كبير جداً'], sample:'الأساس هو الصبر', boldH:'الكلمات المهمة', boldP:'تظهر هذه الكلمات بخط عريض وأكبر عندما تقولها، بكل أشكالها: الأساس، أساسي، والأساسية. أضف كلمة أو احذفها، وافصل بينها بفاصلة.', boldR:'إعادة القائمة الأصلية', colors:{'#ffffff':'أبيض','#111111':'أسود','#c8102e':'أحمر','#ffd23f':'أصفر','#1c3f94':'أزرق','#14532d':'أخضر'},
     freeH:'حديث حر', freeP:'تكلّم بلا تحضير. تظهر كلماتك بخط كبير، وتظهر الصور والأشكال عندما تطلبها.', freeB:'ابدأ الحديث الحر',
     deckH:'عرض مُجهّز', deckP:'اختر ملف بوربوينت أو PDF. يقرأ التطبيق الشرائح والملاحظات، ثم ينتقل بينها وأنت تتكلم.', deckB:'اختر ملفاً', reading:'جارٍ قراءة الملف…',
     present:'ابدأ العرض', remove:'إزالة', cueP:'تظهر الشريحة عندما تتكلم عن موضوعها. غيّر الكلمات المفتاحية إذا أردت، وافصل بينها بفاصلة.', cue:'الكلمات المفتاحية', slide:'شريحة',
@@ -18,7 +18,7 @@ const W = {
     say:['ركزوا على اللي قلته: الصلاة واجب','أولاً الصبر، ثانياً العمل','عندي لكم سؤال: ما أهم شيء؟','معكم عشر ثواني','الفرق بين النجاح والفشل','نجح 80% من الطلاب','قال الشاعر…','خلونا نلخص','ألف مبروك','هذه تفاحة','وقف الصور / شغل الصور','تراجع / امسح الشاشة'], sayDeck:['الشريحة التالية','اذهب إلى الشريحة الثالثة'], tryIt:['وركزوا على اللي قلته الصلاة واجب','أولاً الصبر ثانياً العمل ثالثاً الدعاء','عندي لكم سؤال ما أهم شيء في الحياة','معكم عشر ثواني','الفرق بين النجاح والفشل','نجح 80% من الطلاب','خلونا نلخص','ألف مبروك','هذه تفاحة','امسح الشاشة'],
     blocked:'الميكروفون لا يعمل هنا', wAsk:'اضغط «السماح» عندما يطلب المتصفح استخدام الميكروفون. يظهر الطلب أعلى الصفحة بجانب العنوان.', wQuiet:n=>`لا يصل أي صوت من ${n || 'الميكروفون الافتراضي'}. تأكد أنه يعمل وغير مكتوم، ثم أغلق هذه الشاشة واضغط «فحص الميكروفون».`, wWords:l=>`أسمع صوتاً لكن لا تصلني كلمات. أنا أستمع إلى ${l}. إذا كنت تتكلم بلغة أخرى فغيّرها من «المزيد».`, wNet:'هذا المتصفح لا يستطيع تحويل الكلام إلى نص. افتح الصفحة في Google Chrome.', ar:'العربية', en:'الإنجليزية', copy:'نسخ الرابط', copied:'تم النسخ',
     idle:'اضغط «ابدأ الاستماع» ثم تكلّم', idleTalk:'أنا أسمعك', noMic:'لا يمكن استخدام الميكروفون هنا. افتح الصفحة في Google Chrome على الكمبيوتر واسمح بالميكروفون. ويمكنك الكتابة من «المزيد».', noDev:'لم أجد ميكروفوناً. وصّله واختره في إعدادات الصوت، ثم حاول مرة أخرى.', noNet:'انقطع التعرّف على الكلام. تأكد من الإنترنت، سأحاول مرة أخرى.', noLang:'هذا المتصفح لا يدعم هذه اللغة.', bad:'تعذّر فتح هذا الملف.', old:'هذا ملف بوربوينت قديم (.ppt). احفظه بصيغة .pptx ثم اختره.', lib:'تعذّر تحميل قارئ الملفات. تأكد من الإنترنت وحاول مرة أخرى.', savedNo:'لا يستطيع هذا المتصفح حفظ الملف، فأبقِ الصفحة مفتوحة.'},
-  en: {title:'Voice presentation', install:'Install', prepH:'Set up before the talk (optional)', extraH:'More options', other:'العربية', demoH:'Try the commands', slidesH:'Slides and cue words', lookH:'How the words look', sizeL:'Font size', inkL:'Font color', paperL:'Background color', sizes:['Small','Medium','Large','Very large'], sample:'The most important thing is patience', boldH:'Important words', boldP:'These words turn bold and larger when you say them. Add or remove words, with commas between them.', boldR:'Restore the original list', colors:{'#ffffff':'White','#111111':'Black','#c8102e':'Red','#ffd23f':'Yellow','#1c3f94':'Blue','#14532d':'Green'},
+  en: {title:'Voice presentation', install:'Install', prepH:'Set up before the talk (optional)', extraH:'More options', textH:'Verses, hadith and texts', textP:'Type or paste the text exactly as it should appear, or add a picture of it. Check it carefully: it is shown as it is and never corrected.', textQ:'It appears when you say its name, such as “verse patience”, or when you start reading it. If I’m not sure which one you mean, nothing appears. While you read, the words I hear stay off the screen, so a misheard verse or hadith is never shown.', textB:'Add a text', textI:'Add a picture of a text', textN:'Name, such as: verse patience', textW:'The text as it will appear', textS:'The first words of the text in the picture, so I can recognise it (not shown on screen)', textTwo:'Another text has the same name, so neither will appear when you say it.', textNone:'Type the text first.', shift:n=>`Shift + ${n}`, other:'العربية', demoH:'Try the commands', slidesH:'Slides and cue words', lookH:'How the words look', sizeL:'Font size', inkL:'Font color', paperL:'Background color', sizes:['Small','Medium','Large','Very large'], sample:'The most important thing is patience', boldH:'Important words', boldP:'These words turn bold and larger when you say them. Add or remove words, with commas between them.', boldR:'Restore the original list', colors:{'#ffffff':'White','#111111':'Black','#c8102e':'Red','#ffd23f':'Yellow','#1c3f94':'Blue','#14532d':'Green'},
     freeH:'Free verse', freeP:'Talk without preparing. Your words appear large, and pictures and shapes appear when you ask for them.', freeB:'Start free verse',
     deckH:'Prepared talk', deckP:'Choose a PowerPoint or PDF. The app reads the slides and notes, then moves through them as you speak.', deckB:'Choose a file', reading:'Reading the file…',
     present:'Start presenting', remove:'Remove', cueP:'A slide appears when you talk about its subject. Change the cue words if you like, with commas between them.', cue:'Cue words', slide:'Slide',
@@ -212,10 +212,18 @@ function run(c) {                            // returns the group's id when some
 let instant = {};
 function pop(m) { const k = 'my:' + m.id; if (!$('pics').checked) return; instant[k] = performance.now(); if (stage.find(k)) { show_.s.hide(); return; } show_.s.hide(); stage.keep(); stage.add({picture: k}); }
 
+// A text he prepared, exactly as he entered it.
+let texts = []; const reciter = new Texts.Reciter();      // texts: {id, name, text, blob, url}
+function present(x, byKey) { if (!x || !(x.url || x.text.trim()) || !byKey && !$('pics').checked) return; show_.s.show({type: 'prepared', id: 'text' + x.id, name: x.name, text: x.text, url: x.url}); }
+
 // Speech arrives in pieces that keep changing until final. Commands run as soon as they are complete, once each.
 let pieces = {}, timer = null;
 function heard(key, text, final, settled) {
-  const p = pieces[key] ||= {done: new Map()}, seen = {}, now = new Set(), free = show_.hear(key, text, final);
+  const p = pieces[key] ||= {done: new Map()}, seen = {}, now = new Set(), kept = settled && p.kept || (p.kept = reciter.hear(key, text, final, performance.now()));
+  p.visible = [kept.before, kept.after].filter(Boolean).join(' ');       // while he recites, the heard words are kept off the screen
+  if (kept.show && p.shown !== kept.show) { p.shown = kept.show; present(texts.find(x => x.id === kept.show)); }
+  const free = p.shown ? (kept.before + ' ' + show_.hear(key + '~', kept.after, final)).trim() : show_.hear(key, p.visible, final);
+  if (final && p.shown && !kept.show) show_.s.drop('text' + p.shown);      // it turned out to be something else
   for (const c of Talk.parse(free, dict)) {
     const {open, ...cmd} = c, name = cmd.op + ':' + (cmd.picture || cmd.shape || cmd.target || cmd.to || ''), sig = name + '#' + (seen[name] = (seen[name] || 0) + 1), body = JSON.stringify(cmd); now.add(sig);
     if (open && !final && !settled) { clearTimeout(timer); timer = setTimeout(() => { if (pieces[key] === p && !p.final) heard(key, text, false, true); }, 550); if (!p.done.has(sig)) continue; }
@@ -272,7 +280,7 @@ $('bold').oninput = () => { mem.set('bold-' + lang, $('bold').value); learnBold(
 $('boldReset').onclick = () => { $('bold').value = Talk.IMPORTANT[lang]; $('bold').oninput(); };
 
 function caps() { $('words').hidden = !$('cap').checked; stage.draw(); }
-function type(text) { if (!text.trim()) return; const k = 'typed' + Math.random(); heard(k, text, true); delete pieces[k]; spoken = (spoken + ' ' + text).slice(-600); words(); }
+function type(text) { if (!text.trim()) return; const k = 'typed' + Math.random(); heard(k, text, true); const shown = pieces[k].visible; delete pieces[k]; spoken = (spoken + ' ' + shown).slice(-600); words(); }
 
 // ---------- microphone ----------
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -370,9 +378,9 @@ function connect() {
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const x = e.results[i], text = x[0].transcript, key = id + ':' + i;
       if (pieces[key]?.final) continue;
-      heard(key, text, x.isFinal); if (x.isFinal) { spoken = (spoken + ' ' + text.trim()).slice(-600); }
+      heard(key, text, x.isFinal); if (x.isFinal) { spoken = (spoken + ' ' + pieces[key].visible).slice(-600); }
     }
-    for (let i = 0; i < e.results.length; i++) if (!e.results[i].isFinal) now += ' ' + e.results[i][0].transcript;
+    for (let i = 0; i < e.results.length; i++) if (!e.results[i].isFinal) now += ' ' + (pieces[id + ':' + i]?.visible ?? '');
     live = now.trim(); words(); wake();
   };
   r.onerror = e => { problem = e.error; };
@@ -399,7 +407,7 @@ let rest = null;
 function wake() { $('stage').classList.remove('quiet'); clearTimeout(rest); rest = setTimeout(() => { if (want && $('more').hidden && !$('bar').contains(document.activeElement?.matches(':focus-visible') ? document.activeElement : null) && !trouble && ![T.noNet, T.noNetPics].includes($('hint').textContent)) $('stage').classList.add('quiet'); }, 3500); }
 function more(open) { $('more').hidden = !open; $('moreB').setAttribute('aria-expanded', open); wake(); if (open) $('typed').focus({preventScroll: true}); }
 function enter(m, start) {
-  endCheck(); endWords(); instant = {}; $('blocked').hidden = true;
+  endCheck(); endWords(); instant = {}; reciter.reset(); $('blocked').hidden = true;
   mode = m; at = 0; spoken = live = ''; pieces = {}; cut = {}; stage.past = []; stage.groups = []; stage.bg = null; stage.side = m === 'deck'; show_.fresh(); pictures(true);   // beside the text, not over it
   $('stage').hidden = false; $('home').hidden = true; $('stage').classList.toggle('deck', m === 'deck'); document.querySelectorAll('.deckOnly').forEach(e => { e.hidden = m !== 'deck'; });
   $('deck').replaceChildren(); more(false); say('');
@@ -427,6 +435,7 @@ addEventListener('keydown', e => {
   // P, or the blank-screen button of a clicker (it sends B or a full stop). By key position, so the keyboard may be in Arabic.
   if (['KeyP', 'KeyB', 'Period'].includes(e.code) && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { e.preventDefault(); pictures(!$('pics').checked); return; }
   const digit = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);   // number keys show his pictures, and hide them again
+  if (digit && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { const x = texts[digit[1] - 1]; if (x) show_.s.now && show_.s.now.id === 'text' + x.id ? show_.s.hide() : present(x, true); e.preventDefault(); return; }
   if (digit && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { const m = mine[digit[1] - 1], g = m && stage.find('my:' + m.id); if (g) { stage.keep(); stage.drop(g.id); } else if (m) pop(m); e.preventDefault(); return; }
   const f = {ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1}[e.key];
   if (f && mode === 'deck') { e.preventDefault(); show(at + f); } else if (e.key === 'z' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undo(); } else if (e.key === 'Escape') { if (!$('more').hidden) more(false); }
@@ -514,6 +523,23 @@ function myList() {
 }
 $('photos').onchange = e => { for (const f of e.target.files) mine.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '), blob: f, url: URL.createObjectURL(f)}); e.target.value = ''; learn(); endWords(); saveMine(); };
 
+// ---------- prepared texts ----------
+const saveTexts = () => store.set('texts', texts.map(({id, name, text, blob}) => ({id, name, text, blob}))), newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+let textLater = null;
+function textsChanged() { reciter.set(texts); clearTimeout(textLater); textLater = setTimeout(saveTexts, 400); textNotes(); }
+function textNotes() { [...$('texts').children].forEach((r, i) => { const x = texts[i], n = Talk.foldName(x.name); r.querySelector('.warn').textContent = !x.blob && !x.text.trim() ? T.textNone : n && texts.some(y => y !== x && Talk.foldName(y.name) === n) ? T.textTwo : ''; }); }
+function textList() {
+  $('texts').replaceChildren(...texts.map((x, i) => {
+    const r = document.createElement('div'), q = document.createElement('input'), a = document.createElement('textarea'), b = document.createElement('button'), n = document.createElement('span'), k = document.createElement('span'), d = document.createElement('div');
+    q.type = 'text'; q.dir = 'auto'; q.value = x.name; q.placeholder = T.textN; q.setAttribute('aria-label', T.textN); q.oninput = () => { x.name = q.value; textsChanged(); };
+    a.rows = x.blob ? 2 : 4; a.dir = 'auto'; a.value = x.text; a.spellcheck = false; a.placeholder = x.blob ? T.textS : T.textW; a.setAttribute('aria-label', a.placeholder); a.oninput = () => { x.text = a.value; textsChanged(); };
+    b.textContent = T.remove; b.onclick = () => { texts = texts.filter(y => y !== x); if (x.url) URL.revokeObjectURL(x.url); textList(); textsChanged(); }; n.className = 'warn err'; k.className = 'grey'; if (i < 9) k.textContent = T.shift(i + 1);
+    d.className = 'row'; d.append(b, k, n); if (x.url) { const im = new Image(); im.src = x.url; im.alt = ''; r.append(im); } r.append(q, a, d); return r;
+  })); textNotes();
+}
+$('addText').onclick = () => { texts.push({id: newId(), name: '', text: ''}); textList(); $('texts').lastChild.querySelector('input').focus(); };
+$('textPics').onchange = e => { for (const f of e.target.files) texts.push({id: newId(), name: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '), text: '', blob: f, url: URL.createObjectURL(f)}); e.target.value = ''; textList(); textsChanged(); };
+
 // ---------- bug reports (bugs.js comes from /bug-reports) ----------
 const bugs = BugReport.mount($('bugs'), {tool: 'Voice presentation', lang: () => lang, facts: () => VERSION, send: BugReport.toClaude});
 
@@ -524,7 +550,7 @@ function speak(l, first) {
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T[e.dataset.t]; }); $('lang').textContent = T.other; $('lang').lang = l === 'ar' ? 'en' : 'ar';
   $('hear').value = first && mem.get('hear') || (l === 'ar' ? 'ar-KW' : 'en-US'); if (!$('hear').value) $('hear').value = 'ar-KW';
   $('try').replaceChildren(...T.tryIt.map(s => { const b = document.createElement('button'); b.textContent = s; b.onclick = () => perform(mini, s); return b; }));
-  $('bold').value = boldList(l); learnBold(); $('deckErr').hidden = true; endCheck(); endWords(); $('micSay').textContent = ''; helpList(); micLook(); prepared(); myList(); words(); bugs.redraw();
+  $('bold').value = boldList(l); learnBold(); $('deckErr').hidden = true; endCheck(); endWords(); $('micSay').textContent = ''; helpList(); micLook(); prepared(); myList(); words(); bugs.redraw(); textList();
 }
 $('lang').onclick = () => { const l = lang === 'ar' ? 'en' : 'ar'; mem.set('lang', l); mem.set('hear', l === 'ar' ? 'ar-KW' : 'en-US'); speak(l); };
 
@@ -539,6 +565,7 @@ if (document.querySelector('link[rel=manifest]') && 'serviceWorker' in navigator
 setLook({}); speak(mem.get('lang') === 'en' ? 'en' : 'ar', true);
 perform(mini, T.tryIt[0]);
 (async () => {
+  const x = await store.get('texts'); if (Array.isArray(x) && !texts.length) { texts = x.map(y => ({...y, url: y.blob && URL.createObjectURL(y.blob)})); reciter.set(texts); textList(); }
   chat = await store.get('chat'); const m = await store.get('mine'); if (Array.isArray(m)) { mine = m.map(x => ({...x, url: URL.createObjectURL(x.blob)})); learn(); learnWords(); myList(); }
   const d = await store.get('deck'); if (d && d.file && !deck) await openDeck(d.file, d.cues, d.exact);
   // Allowing the microphone reloads the page, so go back to where he was.

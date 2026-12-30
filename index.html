@@ -75,6 +75,8 @@ textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--grey);borde
 .sc.list,.sc.summary{align-items:stretch;gap:.25em;padding:.5em 1em}.sc h2{font-size:1.1em}.li{display:grid;grid-template-columns:1.5em minmax(0,1fr);gap:.4em;align-items:center;text-align:start;animation:word .45s backwards}.li b{width:1.5em;height:1.5em;border-radius:50%;background:var(--paper);color:var(--word);display:grid;place-items:center;line-height:1}.sc.list .li:not(.now){opacity:.55}.li p{font-weight:700}
 .num{font-size:1.9em;line-height:1;font-variant-numeric:tabular-nums;direction:ltr}.track{width:70%;height:.28em;border:2px solid currentColor;direction:ltr}.track i{display:block;height:100%;width:0;background:currentColor;transition:width 1.3s cubic-bezier(.2,.8,.3,1)}
 .clock{width:2.4em;height:2.4em;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(closest-side,var(--word) 86%,transparent 87%),conic-gradient(var(--paper) var(--p),transparent 0)}.clock b{font-size:1em;font-variant-numeric:tabular-nums}.question .clock{font-size:.8em;margin-top:.3em}.clock.done{width:auto;height:auto;background:none;animation:throb .5s 3}
+.sc.prepared{font-weight:500;line-height:1.7;animation:fade .5s}.sc.prepared .exact{white-space:pre-wrap;width:100%}.sc.prepared img{position:absolute;left:16px;top:16px;width:calc(100% - 32px);height:calc(100% - 32px);object-fit:contain}@keyframes fade{from{opacity:0}}
+#texts>div{gap:8px}#texts textarea{line-height:1.9;font-size:20px}#texts img{max-width:240px;max-height:120px;object-fit:contain}[dir=rtl] #texts :placeholder-shown{direction:rtl}#texts .warn:empty{display:none}
 .confetti{position:absolute;inset:0;pointer-events:none}
 
 /* slides */
@@ -109,6 +111,10 @@ textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--grey);borde
       <div class="list" id="mine"></div>
       <div class="row"><label class="btn"><span data-t="mineB"></span><input type="file" id="photos" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label><button id="chatB" hidden></button><button id="tryMine" hidden></button></div>
       <p id="mineSay" role="status"></p>
+</div></details>
+      <details id="textPart"><summary data-t="textH"></summary><div class="in"><p data-t="textP"></p><p data-t="textQ"></p>
+      <div class="list" id="texts"></div>
+      <div class="row"><button id="addText" data-t="textB"></button><label class="btn"><span data-t="textI"></span><input type="file" id="textPics" accept="image/png,image/jpeg,image/webp" multiple></label></div>
 </div></details>
       <details id="lookPart"><summary data-t="lookH"></summary><div class="in">
       <div id="sample"><p id="sampleT" dir="auto"></p></div>
@@ -159,6 +165,7 @@ textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--grey);borde
 <script src="talk.js"></script>
 <script src="pptx.js"></script>
 <script src="scenes.js"></script>
+<script src="texts.js"></script>
 <script src="spotter.js"></script>
 <script src="bugs.js"></script>
 <script src="app.js"></script>

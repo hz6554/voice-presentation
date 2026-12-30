@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const HOLD = {point: 10, title: 10, question: 40, quote: 16, compare: 30, number: 8, count: 4, list: 60, summary: 600, party: 5};   // seconds after the last change
+const HOLD = {point: 10, title: 10, question: 40, quote: 16, compare: 30, number: 8, count: 4, list: 60, summary: 600, party: 5, prepared: 900};   // seconds after the last change
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
 class Scenes {
@@ -25,7 +25,7 @@ class Scenes {
   hold(s) { clearTimeout(this.timer); this.timer = setTimeout(() => this.next(), s * 1000); }
   next() {                                  // after a short moment, go back to the list he was building
     const was = this.now && this.now.type;
-    if (was && was !== 'list' && was !== 'summary' && this.list.items.length && performance.now() - this.list.t < 90000) { this.now = null; this.show({type: 'list', id: 'list', n: this.list.items.length}); } else this.hide();
+    if (was && was !== 'list' && was !== 'summary' && was !== 'prepared' && this.list.items.length && performance.now() - this.list.t < 90000) { this.now = null; this.show({type: 'list', id: 'list', n: this.list.items.length}); } else this.hide();
   }
   hide() { if (!this.now) return false; this.stopClock(); clearTimeout(this.timer); this.now = null; this.el.hidden = true; this.el.replaceChildren(); this.changed(); return true; }
   clear() { this.list = {items: [], t: 0}; return this.hide(); }
@@ -47,6 +47,7 @@ class Scenes {
   }
   line(box, cls, tag) { let e = box.querySelector('.' + cls); if (!e) { e = make(tag || 'p', cls); box.append(e); } return e; }
   draw_point(b, m) { this.spell(this.line(b, 'big'), m.text); }
+  draw_prepared(b, m) { b.replaceChildren(); if (m.url) { const i = new Image(); i.src = m.url; i.alt = m.name; b.append(i); } else { const e = make('p', 'exact', m.text); e.dir = 'auto'; b.append(e); } }   // exactly as he entered it
   draw_title(b, m) { this.spell(this.line(b, 'big'), m.text); this.line(b, 'rule', 'i'); }
   draw_quote(b, m, f) { if (f) b.append(make('div', 'mark', '”')); this.spell(this.line(b, 'big'), m.text); }
   draw_question(b, m, f) { if (f) b.append(make('div', 'mark', this.words().q)); this.spell(this.line(b, 'big'), m.text + (/[؟?]$/.test(m.text) ? '' : this.words().q)); }
