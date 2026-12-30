@@ -91,7 +91,24 @@ function parseEn(text, dict) {
   const t = words(clean(text)), out = [];
   let i = 0;
   const push = (cmd, end) => { cmd.open = end >= t.length; out.push(cmd); i = end; };
+  const named = j => { if (DET.has(t[j])) j++; for (let len = 4; len > 0; len--) { const p = t.slice(j, j + len), k = p.length === len && (lookup(SHAPE_KEYS, p) || lookup(dict, p)); if (k) return {k, end: j + len}; } return null; };
+  const beside = j => {                     // next to the tree, under it, to the right of the car
+    const m = /^(next to|beside|by|under|below|above|over|on top of|to the (right|left) of|on the (right|left) of|left of|right of) /.exec(t.slice(j, j + 5).join(' ') + ' '); if (!m) return null;
+    const side = /right/.test(m[1]) ? 'right' : /left/.test(m[1]) ? 'left' : /under|below/.test(m[1]) ? 'below' : /above|over|top/.test(m[1]) ? 'above' : 'beside', k = j + m[1].split(' ').length;
+    if (['it','that','them'].includes(t[k])) return {near: {side, of: 'last'}, end: k + 1}; const g = ['the','my','our'].includes(t[k]) && named(k); return g ? {near: {side, of: g.k}, end: g.end} : null;
+  };
   while (i < t.length) {
+    // "no, the blue one", "I mean a banana"
+    if (i === 0 || (out.length && out[out.length - 1].at === i)) {
+      let j = i, sure = false; while (['no','sorry','oops'].includes(t[j])) j++; if (t[j] === 'i' && t[j + 1] === 'mean') { j += 2; sure = true; } if (t[j] === 'not' && j > i) { const g = named(j + 1); if (g) { j = g.end; sure = true; } }
+      if (j > i && j < t.length) {
+        const c = t.slice(j).filter(x => !['the','one','make','it','a'].includes(x)), n = thing(t, j, dict, true), p = place(t, j);
+        if (c.length === 1 && COLORS[c[0]]) { push({op: 'fix', color: c[0]}, t.length); continue; }
+        if (c.length === 1 && ['bigger','smaller'].includes(c[0])) { push({op: 'fix', scale: c[0] === 'bigger' ? 1.4 : .7}, t.length); continue; }
+        if (p && p.end >= t.length) { push({op: 'fix', pos: p.pos}, t.length); continue; }
+        if (n && n.end >= t.length && (sure || DET.has(t[j]))) { const {noun, op, count, size, ...c} = n.cmd; push({op: 'fix', noun, ...c}, t.length); continue; }
+      }
+    }
     const w = t[i], w2 = t[i + 1], w3 = t[i + 2];
     if (w === 'undo') { push({op: 'undo'}, w2 === 'that' ? i + 2 : i + 1); continue; }
     if ((w === 'clear' || w === 'empty' || w === 'wipe') && (['everything','screen','stage','all','slide'].includes(w2) || (w2 === 'the' && ['screen','stage','slide'].includes(w3)))) { push({op: 'clear'}, w2 === 'the' ? i + 3 : i + 2); continue; }
@@ -113,9 +130,9 @@ function parseEn(text, dict) {
       else if (t[j] === 'the') { if (['background','stage','screen'].includes(t[j + 1])) { target = 'bg'; j += 2; } else for (let len = 3; len > 0 && !target; len--) { const p = t.slice(j + 1, j + 1 + len), k = p.length === len && (lookup(SHAPE_KEYS, p) || lookup(dict, p)); if (k) { target = k; j += 1 + len; } } }
       if (target) {
         if (t[j] === 'to' || t[j] === 'much' || t[j] === 'a') j++;
-        const c = t[j], s = c === 'bit' ? t[++j] : c;
+        const c = t[j], s = c === 'bit' ? t[++j] : c, bit = c === 'bit', lots = t[j - 1] === 'much';
         if (COLORS[s]) { push({op: target === 'bg' ? 'bg' : 'style', target, color: s}, j + 1); continue; }
-        if (target !== 'bg' && (s === 'bigger' || s === 'larger' || s === 'smaller')) { push({op: 'style', target, scale: s === 'smaller' ? .7 : 1.4}, j + 1); continue; }
+        if (target !== 'bg' && (s === 'bigger' || s === 'larger' || s === 'smaller')) { push({op: 'style', target, scale: s === 'smaller' ? bit ? .85 : lots ? .5 : .7 : bit ? 1.2 : lots ? 1.9 : 1.4}, j + 1); continue; }
         if (target !== 'bg' && SIZES[s]) { push({op: 'style', target, size: SIZES[s]}, j + 1); continue; }
       }
     }
@@ -125,6 +142,9 @@ function parseEn(text, dict) {
       else if (t[j] === 'the') for (let len = 3, found = 0; len > 0 && !found; len--) { const p = t.slice(j + 1, j + 1 + len), k = p.length === len && (lookup(SHAPE_KEYS, p) || lookup(dict, p)); if (k) { target = k; j += 1 + len; found = 1; } }
       const p = j > i + 1 && place(t, j);
       if (p) { push({op: 'move', target, pos: p.pos}, p.end); continue; }
+    }
+    if (['replace','swap','change'].includes(w)) {
+      const g = it[w2] ? {k: 'last', end: i + 2} : named(i + 1), n = g && ['with','to','for','into'].includes(t[g.end]) && thing(t, g.end + 1, dict, false); if (n) { const {noun, op, count, size, ...c} = n.cmd; push({op: 'swap', target: g.k, noun, ...c}, n.end); continue; }
     }
     const rm = REMOVE.find(r => at(t, i, r));
     if (rm) {
@@ -139,7 +159,9 @@ function parseEn(text, dict) {
     const s = SHOW.find(x => at(t, i, x.p));
     if (s) {
       const r = thing(t, i + s.p.length, dict, s.loose);
-      if (r) {
+      const weak = !s.loose, after = t[r ? r.end : 0];
+      if (r && !['your','his','her','their'].includes(t[i + s.p.length]) && !(weak && (['who','that','which','about','of','is','was'].includes(after) || t.slice(i, r.end).some(x => ['important','great','good','new'].includes(x)))) && !(PEOPLE.has(r.cmd.noun) && after && after !== 'and')) {
+        const q = beside(r.end); if (q) { delete r.cmd.pos; r.cmd.near = q.near; r.end = q.end; }
         push(r.cmd, r.end);
         // "an apple and a banana"
         while (t[i] === 'and' || t[i] === 'with') { const more = thing(t, i + 1, dict, false); if (!more) break; out[out.length - 1].open = false; push(more.cmd, more.end); }
@@ -163,21 +185,33 @@ const AR_COLOR = table({red:'أحمر حمراء حمرا', orange:'برتقال
 const AR_SHAPE = table({rect:'مستطيل مستطيلات', square:'مربع مربعات', circle:'دائرة دوائر دايرة', oval:'بيضاوي', triangle:'مثلث مثلثات', diamond:'معين', star:'نجمة نجوم نجمات', heart:'قلب قلوب', hexagon:'سداسي', pentagon:'خماسي', line:'خط خطوط', arrow:'سهم أسهم'});
 const AR_SIZE = table({'1.5':'كبير كبيرة كبار', '2.1':'ضخم ضخمة عملاق عملاقة', '0.6':'صغير صغيرة صغار', '0.4':'صغنون'});
 const AR_NUM = table({1:'واحد واحدة', 2:'اثنين اثنان ثنتين اثنتان اثنتين', 3:'ثلاث ثلاثة', 4:'أربع أربعة', 5:'خمس خمسة', 6:'ست ستة', 7:'سبع سبعة', 8:'ثمان ثماني ثمانية', 9:'تسع تسعة', 10:'عشر عشرة'});
-const AR_ORD = table({first:'أولى أول', 2:'ثانية ثاني', 3:'ثالثة ثالث', 4:'رابعة رابع', 5:'خامسة خامس', 6:'سادسة سادس', 7:'سابعة سابع', 8:'ثامنة ثامن', 9:'تاسعة تاسع', 10:'عاشرة عاشر', next:'تالية تالي قادمة جاية', previous:'سابقة سابق قبلها', last:'أخيرة أخير'});
-const AR_DRAW = set('ارسم ارسمي ارسموا ارسملي اعرض اعرضي أظهر أظهري ضع ضعي حط حطي سو سوي اعمل اعملي اصنع أضف أضيفي ضيف ضيفي عطني أعطني عطنا أعطنا طلع طلعي هات جيب شوف شوفوا انظروا انظر إليكم أريكم أوريكم وريني ورنا صورة حطوا طلعوا ضعوا أضيفوا اعرضوا وروني وروهم ورهم راوهم بوريكم أوريكم براويكم طالع طالعوا طالعي');
-const AR_LETS = set('خل خلنا خلونا خلني تعالوا');      // خلونا نشوف الأسد
+const AR_ORD = table({first:'أولى أول', 2:'ثانية ثاني', 3:'ثالثة ثالث', 4:'رابعة رابع', 5:'خامسة خامس', 6:'سادسة سادس', 7:'سابعة سابع', 8:'ثامنة ثامن', 9:'تاسعة تاسع', 10:'عاشرة عاشر', next:'تالية تالي قادمة جاية', previous:'سابقة سابق قبلها', last:'أخيرة أخير آخر'});
+const AR_DRAW = set('ارسم ارسمي ارسموا ارسملي اعرض اعرضي أظهر أظهري ضع ضعي حط حطي سو سوي اعمل اعملي اصنع أضف أضيفي ضيف ضيفي عطني أعطني عطنا أعطنا طلع طلعي هات جيب شوف شوفوا انظروا انظر إليكم أريكم أوريكم وريني ورنا صورة حطوا طلعوا ضعوا أضيفوا اعرضوا وروني وروهم ورهم راوهم ورني بوريكم أوريكم براويكم طالع طالعوا طالعي');
+const AR_LETS = set('خل خلنا خلونا خلني تعالوا دعونا دعنا يلا');      // خلونا نشوف الأسد
 const AR_THIS = set('هذا هذه هذي هاذي هاذا هاي هنا هناك عندي عندنا لدي لدينا معي');   // needs a noun without "ال": هذه تفاحة, not هذا الكتاب
 const AR_FILL = set('لي لنا لكم الآن على شكل كلمة لون لونه لونها باللون بلون اللون جدا شوي صورة رسمة');
 const AR_SLIDE = set('شريحة الشريحة سلايد السلايد صفحة الصفحة للشريحة');
-const AR_GO = set('اذهب اذهبي روح روحي ارجع ارجعي انتقل انتقلي افتح افتحي اعرض اعرضي إلى على وريني');
+const AR_GO = set('اذهب اذهبي روح روحي ارجع ارجعي انتقل انتقلي افتح افتحي اعرض اعرضي إلى على وريني لآخر لأول نروح نرجع ننتقل نفتح');
 const AR_ALL = set('الشاشة شاشة الكل كل الجميع اللوحة السبورة');
-const AR_ERASE = /^(?:امسح|امسحي|مسح|احذف|احذفي|شيل|شيلي|ازل|ازيلي|نظف|نظفي|اخف|اخفي)(ها|ه|هم)?$/;
-const AR_MOVE = /^(?:حرك|حركي|انقل|انقلي|ود|ودي)(ها|ه|هم)?$/, AR_SET = /^(?:اجعل|اجعلي|خل|خلي|سو|سوي|حول|حولي|غير|غيري|حط|حطي|لون|لوني)(ها|ه|هم)?$/, AR_SCALE = /^(كبر|كبري|صغر|صغري)(ها|ه|هم)?$/;
+const AR_ERASE = /^(?:امسح|امسحي|مسح|احذف|احذفي|شيل|شيلي|شيلوا|ازل|ازيلي|نظف|نظفي|فضي|اخف|اخفي)(ها|ه|هم)?$/;
+const AR_MOVE = /^(?:حرك|حركي|انقل|انقلي|ود|ودي|رجع|رجعي|نزل|نزلي|ارفع|ارفعي|قرب|قربي)(ها|ه|هم)?$/, AR_SET = /^(?:اجعل|اجعلي|خل|خلي|سو|سوي|حول|حولي|غير|غيري|حط|حطي|ضع|ضعي|لون|لوني)(ها|ه|هم)?$/, AR_SCALE = /^(كبر|كبري|صغر|صغري)(ها|ه|هم)?$/;
 const AR_BG = set('الخلفية خلفية الشاشة');
+const AR_JOIN = set('ثم وثم وبعدين بعدين وبعدها يلا الحين والحين الآن والآن طيب زين خلاص تمام أوكي لو سمحت سمحتوا فضلك رجاء و لا وأخيرا أيضا');   // words that may stand before a command
+const AR_AFTER = set('ثم بعدين يا هنا الآن الحين لو طيب خلاص بس تمام الثانية');                         // words that may stand after one
+const AR_WAW = set('واحد واحدة وحدة ورد وردة ورود وقف وقفي وقفوا وصل ودي وايد وسط ورني وريني وروني ورهم وروهم ورنا وجه وقت وطن ولد والد واجب');   // begin with و, which is not "and" here
+const AR_AGAIN = /^و?(?:(?:بعد|كمان|(?:اضف|ضيف|حط|ارسم)(?: بعد| كمان)?) (?:واحد|واحده|وحده)(?: ثاني| ثانيه| اخري| اخر| زياده)?|(?:واحد|واحده|وحده) (?:ثاني|ثانيه|اخري|اخر|زياده|كمان|بعد))(?= |$)/;
+const AR_NOT = set('ما مو مب مش ليس ليست لو إذا كان كانت ليش لماذا بدون هل');
+const AR_ABOUT = set('اللي الذي التي الذين مهم مهمة ناجح ناجحة عن كان كانت يعني لازم مثل بدون ما مو من في');
+const AR_LOOK = set('شوف شوفوا انظروا انظر طالع طالعوا طالعي أظهر أظهري'), AR_HAVE = set('هنا هناك عندي عندنا لدي لدينا معي');
+const AR_PAST = set('حط حطوا سو سوي طلع طلعوا جيب أظهر اعمل ضيف');     // may also tell what somebody did
+const AR_WISH = set('أبي أبغى أبغي أريد ودي نبي نبغى نريد أود'), AR_MAY = set('ممكن أبيك أبغاك أريدك تقدر أبيكم أقدر'), AR_ASK = set('ترسم ترسمي تعرض تعرضي تحط تحطي تضع تطلع تطلعي تجيب تجيبي توريني تورينا تظهر تضيف');
+const PEOPLE = new Set(['man','woman','boy','girl','student','teacher','child','baby','busts in silhouette','health worker','family','old man','old woman']);
+const verb = w => AR_DRAW.has(w) || AR_LETS.has(w) || AR_THIS.has(w) || AR_ERASE.test(w) || AR_MOVE.test(w) || AR_SET.test(w) || AR_SCALE.test(w) || w === 'تراجع';
 
 function parseAr(text, dict) {
   const t = words(fold(clean(text))), out = [];
-  const push = (cmd, end) => { cmd.open = end >= t.length; out.push(cmd); i = end; };
+  const push = (cmd, end) => { cmd.open = t.slice(end).every(w => /^(?:علي|الي|ع|في|ب?جنب|بجانب|قرب|تحت|فوق|يمين|يسار|من)$/.test(w));   // "حط سيارة جنب …": the place is still to come
+    out.push(cmd); i = end; };
   // A name of up to four words; a leading "ال" on any word may be dropped. dual: تفاحتين
   const named = (j, definite) => {
     for (let len = Math.min(4, t.length - j); len > 0; len--) {
@@ -197,10 +231,12 @@ function parseAr(text, dict) {
   };
   const spot = j => {                       // على اليمين، في الوسط، فوق يسار
     let x = null, y = null, n = 0, k = j;
-    if (['علي','في','الي','عند','ب','من','ع'].includes(t[k])) k++;
+    if (['علي','في','الي','عند','ب','ع'].includes(t[k])) k++;
     if (['جهه','الجهه','ناحيه','زاويه','الزاويه'].includes(t[k])) k++;
     for (; n < 3 && k < t.length; k++, n++) {
-      const w = t[k].replace(/^(عال|بال|وال)/, 'ال').replace(/^لل/, 'ال').replace(/^ال/, '').replace(/^ل(?=(يمين|يسار|وسط|فوق|تحت)$)/, '');
+      if (n && t[k] === 'علي' && /^ال(?:يمين|يسار)$/.test(t[k + 1] || '')) k++;
+      const w = t[k].replace(/^(عال|بال|وال)/, 'ال').replace(/^لل/, 'ال').replace(/^ب(?=ال)/, '').replace(/^ال/, '').replace(/^ل(?=(يمين|يسار|وسط|فوق|تحت)$)/, '');
+      if (x != null && /^(يمين|يمني|يسار|يسري|شمال)$/.test(w)) break;
       if (/^(يمين|يمني)$/.test(w)) x = 80; else if (/^(يسار|يسري|شمال)$/.test(w)) x = 20; else if (/^(وسط|منتصف|نص|نصف)$/.test(w)) { if (x == null) x = 50; }
       else if (/^(فوق|اعلي|علويه)$/.test(w)) y = 24; else if (/^(تحت|اسفل|سفليه)$/.test(w)) y = 76; else break;
     }
@@ -214,9 +250,10 @@ function parseAr(text, dict) {
     let count = 0; while (AR_FILL.has(t[j]) && !mine(j)) j++;
     if (num(t[j])) count = Math.min(12, num(t[j++]));
     const n = named(j, definite); if (!n) return null;
-    let color = null, size = 1, pos, end = n.end;
+    let color = null, size = 1, pos, near, end = n.end;
     for (let k = end, skipped = 0; k < t.length && skipped < 2;) {
-      const p = spot(k), w = lose(AR_SIZE, lose(AR_COLOR, bare(t[k])));
+      const q = beside(k), p = q ? null : spot(k), w = lose(AR_SIZE, lose(AR_COLOR, bare(t[k])));
+      if (q) { near = q.near; k = end = q.end; break; }
       if (p) { pos = p.pos; k = end = p.end; continue; }
       if (AR_COLOR.has(w)) color = AR_COLOR.get(w); else if (AR_SIZE.has(w)) size = +AR_SIZE.get(w);
       else if (!count && num(w)) count = num(w); else if (AR_FILL.has(t[k])) { k++; skipped++; continue; } else break;
@@ -225,55 +262,136 @@ function parseAr(text, dict) {
     const cmd = {op: 'add', count: count || n.two || 1, size};
     // A yellow star is a picture; a star in a given colour is a shape.
     if (n.shape === 'star' && !color && dict.has('star')) cmd.picture = dict.get('star'); else if (n.shape) { cmd.shape = n.shape; cmd.color = color; } else { cmd.picture = n.picture; if (color) cmd.color = color; }
-    if (pos) cmd.pos = pos;
-    return {cmd, end};
+    if (pos) cmd.pos = pos; if (near) cmd.near = near;
+    return {cmd, end, from: j, name: n.end};
   };
-  const target = j => { const n = named(j); return n && {target: n.shape || n.picture, end: n.end}; };
-  const look = j => { while (['الي','باللون','بلون','اللون','لون','لونها','لونه'].includes(t[j])) j++; const w = bare(t[j] || ''); return AR_COLOR.has(w) ? {color: AR_COLOR.get(w), end: j + 1} : w === 'اكبر' ? {scale: 1.4, end: j + 1} : w === 'اصغر' ? {scale: .7, end: j + 1} : AR_SIZE.has(w) ? {size: +AR_SIZE.get(w), end: j + 1} : null; };
-  let i = 0;
+  const target = j => {
+    if (['الصوره','هالصوره','الرسمه','الشكل'].includes(t[j])) return {target: 'last', end: j + 1};
+    if (['اخر','اخير'].includes(t[j]) && ['شي','شيء','صوره','واحد','واحده','رسمه','شكل'].includes(t[j + 1])) return {target: 'last', end: j + 2};
+    const n = named(j); return n && {target: n.shape || n.picture, end: n.end};
+  };
+  // جنب الشجرة، على يمين السيارة، تحتها
+  const beside = j => {
+    let k = j; if (['علي','الي','ع','في'].includes(t[k])) k++;
+    const m = /^ب?(جنب|جانب|قرب|يمين|يسار|شمال|تحت|اسفل|فوق|اعلي)(ها|ه|هم)?$/.exec(t[k] || ''); if (!m) return null;
+    const side = {يمين:'right', يسار:'left', شمال:'left', تحت:'below', اسفل:'below', فوق:'above', اعلي:'above'}[m[1]] || 'beside';
+    if (m[2]) return {near: {side, of: 'last'}, end: k + 1};
+    if (t[k + 1] === 'من') k++; const g = /^ال/.test(t[k + 1] || '') && target(k + 1); return g ? {near: {side, of: g.target}, end: g.end} : null;
+  };
+  const much = j => /^(?:ب?شوي|ب?شويه|قليلا|بسيط)$/.test(t[j] || '') ? [1.2, .85, j + 1] : ['وايد','كثير','كثيرا','مره','جدا'].includes(t[j]) ? [1.9, .5, j + 1] : ['اكثر','زياده','بعد'].includes(t[j]) ? [1.4, .7, j + 1] : [1.4, .7, j];
+  const look = j => {
+    while (['الي','ل','باللون','بلون','اللون','لون','لونها','لونه'].includes(t[j])) j++;
+    const w = bare((t[j] || '').replace(/^(بال|لل)/, 'ال')); if (AR_COLOR.has(w)) return {color: AR_COLOR.get(w), end: j + 1};
+    if (w === 'اكبر' || w === 'اصغر') { const m = much(j + 1); return {scale: m[w === 'اكبر' ? 0 : 1], end: m[2]}; }
+    return AR_SIZE.has(w) ? {size: +AR_SIZE.get(w), end: j + 1} : null;
+  };
+  let i = 0, joined = -1;
+  // Where a command may begin: at the start, after another command, or after a joining word. Verbs that also mean "he put" or "he removed" need this.
+  const fresh = j => j === 0 || (out.length && ends === j) || AR_JOIN.has(t[j - 1]) || (j > 1 && t[j - 2] === 'يا');
+  const over = j => j >= t.length || AR_AFTER.has(t[j]) || (t[j].length > 2 && t[j][0] === 'و' && !AR_WAW.has(t[j]));      // nothing more is said about the thing
+  const rest = j => j < t.length && !AR_JOIN.has(t[j]) && t[j] !== 'يا';
+  let ends = 0;
+  // Is he showing the thing, or talking about it? "هذه تفاحة" shows it, "هذا كتاب مهم" and "شوفوا الطالب اللي يذاكر" do not.
+  const shown = (r, strict) => {
+    if (AR_NOT.has(t[i - 1]) || (t[i - 1] === 'لا' && !fresh(i - 1))) return false; const n = t[r.end] || '';
+    if (over(r.end)) return true;
+    if (strict || PEOPLE.has(r.cmd.picture)) return false;
+    return !AR_ABOUT.has(n) && !(/^ال/.test(n) && !/^ال(?:يوم|ان|حين)$/.test(n)) && !/^ل.*(?:ك|كم|نا)$/.test(n);
+  };
+  const add = r => {
+    push(r.cmd, r.end); ends = i;
+    // تفاحة وموزة، تفاحة وبعدين موزة
+    for (;;) {
+      let j = i; if (['ثم','بعدين','وبعدين','وبعدها'].includes(t[j])) j++; else if (!(t[j] && t[j][0] === 'و' && t[j].length > 2 && !dict.has(t[j]))) break;
+      const keep = t[j]; if (j === i) t[j] = keep.slice(1); const more = thing(j, false); if (!more || (more.end < t.length && !over(more.end) && PEOPLE.has(more.cmd.picture))) { t[j] = keep; break; }
+      out[out.length - 1].open = false; push(more.cmd, more.end); ends = i;
+    }
+  };
+  const done = (cmd, end) => { push(cmd, end); ends = i; };
+  // "لا، الأحمر"، "قصدي موزة"، "لا مو تفاحة، موزة": only when nothing else is said
+  const fix = j => {
+    if (!fresh(j)) return null; let k = j, sure = false;
+    while (t[k] === 'لا') k++;
+    while (['قصدي','اقصد','عفوا','عفو','اسف','اعني'].includes(t[k])) { k++; sure = true; }
+    if (['مو','مب','مش','ليس'].includes(t[k])) { const g = named(k + 1) || (AR_COLOR.has(bare(t[k + 1] || '')) && {end: k + 2}) || spot(k + 1); if (!g || g.end >= t.length) return null; k = g.end; sure = true; if (['لا','بل'].includes(t[k])) k++; }
+    if (k === j || k >= t.length) return null;
+    const p = spot(k); if (p && !rest(p.end)) return {op: 'fix', pos: p.pos, end: p.end};
+    const l = look(k); if (l && !rest(l.end)) return {op: 'fix', ...l};
+    const n = thing(k); if (n && !rest(n.end) && (sure || /^ال/.test(t[k]) || n.end - k === 1)) { const {count, size, op, ...c} = n.cmd; return {op: 'fix', ...c, ...(count > 1 ? {count} : {}), ...(size !== 1 ? {size} : {}), end: n.end}; }
+    return null;
+  };
   while (i < t.length) {
     let w = t[i], m; const next = t[i + 1];
-    if (['تراجع','تراجعي','الغ','الغي'].includes(w)) { push({op: 'undo'}, i + 1); continue; }
+    m = AR_AGAIN.exec(t.slice(i, i + 4).join(' ')); if (m && (fresh(i) || joined === i) && !rest(i + m[0].split(' ').length)) { done({op: 'again'}, i + m[0].split(' ').length); continue; }
+    const f = fix(i); if (f) { const {end, ...c} = f; done(c, end); continue; }
+    if (w[0] === 'و' && w.length > 2 && !AR_WAW.has(w) && verb(w.slice(1))) { w = t[i] = w.slice(1); joined = i; }
+    const free = fresh(i) || joined === i;
+    // undo
+    if (['تراجع','تراجعي'].includes(w) && (free || !next)) { done({op: 'undo'}, i + 1); continue; }
+    if (['الغ','الغي'].includes(w) && (!next || ['اخر','هذا','الامر'].includes(next))) { let j = i + 1; while (['اخر','هذا','الامر','خطوه','شي','شيء','امر'].includes(t[j])) j++; done({op: 'undo'}, j); continue; }
+    if (['ارجع','ارجعي','رجع','رجعي'].includes(w) && (next === 'خطوه' || (next === 'اخر' && ['شي','شيء','خطوه','صوره'].includes(t[i + 2]))) && !/^ال/.test(t[i + 2] || '')) { let j = i + (next === 'اخر' ? 3 : 2); if (['ورا','للخلف','للوراء','لورا'].includes(t[j])) j++; done({op: 'undo'}, j); continue; }
+    // slides
     if (AR_SLIDE.has(w)) {
-      if (['اللي', 'الي', 'التي'].includes(next) && /^(بعد|قبل)(ها|ه)?$/.test(t[i + 2] || '')) { push({op: 'slide', to: t[i + 2][0] === 'ب' ? 'next' : 'previous'}, i + 3); continue; }
-      const j = ['رقم','ال'].includes(next) ? i + 2 : i + 1, o = AR_ORD.get(bare(t[j] || '')), n = num(t[j]), asked = AR_GO.has(t[i - 1]) || w.startsWith('لل');
-      if (o === 'next' || o === 'previous') { push({op: 'slide', to: o}, j + 1); continue; }
-      if (o && asked) { push({op: 'slide', to: o === 'first' || o === 'last' ? o : +o}, j + 1); continue; }
-      if (n && (asked || next === 'رقم')) { push({op: 'slide', to: n}, j + 1); continue; }
-      if (asked && ['عن','حول'].includes(next) && t[i + 2]) { const r = t.slice(i + 2, i + 7); push({op: 'find', words: r}, i + 2 + r.length); continue; }
+      if (['اللي', 'الي', 'التي'].includes(next) && /^(بعد|قبل)(ها|ه)?$/.test(t[i + 2] || '')) { done({op: 'slide', to: t[i + 2][0] === 'ب' ? 'next' : 'previous'}, i + 3); continue; }
+      const j = ['رقم','ال'].includes(next) ? i + 2 : i + 1, page = /صفح/.test(w), asked = (AR_GO.has(t[i - 1]) && !(page && ['علي','الي'].includes(t[i - 1]) && !AR_GO.has(t[i - 2])))  || (w.startsWith('لل') && AR_GO.has(t[i - 1] || 'اذهب')), o = AR_ORD.get(bare(t[j] || '')), n = num(t[j]);
+      const front = AR_ORD.get(bare((t[i - 1] || '').replace(/^ل(?=اخر|اول)/, '')));                  // أول شريحة، آخر شريحة
+      if ((front === 'first' || front === 'last') && !['من','في'].includes(next) && t[i - 2] !== 'في' && (!page || AR_GO.has(t[i - 2]))) { done({op: 'slide', to: front}, i + 1); continue; }
+      if (['ارجع','ارجعي'].includes(t[i - 1]) && !w.startsWith('ال') && !o) { done({op: 'slide', to: 'previous'}, i + 1); continue; }
+      if ((o === 'next' || o === 'previous') && (!page || asked || i === 0) && !(t[j + 1] && t[j + 1] === 'من')) { done({op: 'slide', to: o}, j + 1); continue; }
+      if (o === 'last' && !page && !rest(j + 1)) { done({op: 'slide', to: 'last'}, j + 1); continue; }
+      if (o && asked) { done({op: 'slide', to: o === 'first' || o === 'last' ? o : +o}, j + 1); continue; }
+      if (n && (asked || next === 'رقم')) { done({op: 'slide', to: n}, j + 1); continue; }
+      if (asked && ['عن','حول'].includes(next) && t[i + 2]) { const r = t.slice(i + 2, i + 7); done({op: 'find', words: r}, i + 2 + r.length); continue; }
     }
-    if (['اخف','اخفي','وقف','سكر','طف','طفي','شيل','اظهر','اظهري','رجع','رجعوا','شغل','طلع'].includes(w) && ['الكلمات','الكلام','النص','الكتابه'].includes(next)) { push({op: 'words', on: /^(اظ|رج|شغ|طلع)/.test(w)}, i + 2); continue; }
+    // his words on the screen
+    if (/^(?:اخف|اخفي|وقف|وقفي|وقفوا|سكر|طف|طفي|شيل|اظهر|اظهري|رجع|رجعي|رجعوا|شغل|شغلي|طلع|افتح)$/.test(w) && (['الكلمات','النص','الكتابه'].includes(next) || (next === 'الكلام' && /^(اخف|اظهر)/.test(w))) && !rest(i + 2)) { done({op: 'words', on: /^(اظ|رج|شغ|طلع|افت)/.test(w)}, i + 2); continue; }
     if ((m = AR_ERASE.exec(w))) {
-      if (m[1]) { push({op: 'remove', target: 'last'}, i + 1); continue; }
-      if (AR_ALL.has(next)) { push({op: 'clear'}, next === 'كل' && t[i + 2] ? i + 3 : i + 2); continue; }
-      if (['الصوره', 'هالصوره', 'الرسمه', 'الشكل'].includes(next)) { push({op: 'remove', target: 'last'}, i + 2); continue; }
-      if (next === 'الصور') { push({op: 'clear'}, i + 2); continue; }
-      const g = target(i + 1); if (g) { push({op: 'remove', target: g.target}, g.end); continue; }
+      if (m[1] && !rest(i + 1)) { done({op: 'remove', target: 'last'}, i + 1); continue; }
+      if (AR_ALL.has(next)) { const j = next === 'كل' && t[i + 2] ? i + 3 : i + 2; if (next !== 'كل' || ['شي','شيء','الصور','الاشكال','الرسومات','ما'].includes(t[i + 2]) || !t[i + 2]) { if (!['اذا','قبل','بعد'].includes(t[j])) { done({op: 'clear'}, j); continue; } } }
+      if (['الصور','الاشكال','الرسومات'].includes(next) && !rest(i + 2)) { done({op: 'clear'}, i + 2); continue; }
+      if (['اللي','الي','التي'].includes(next)) { const p = spot(i + 2); if (p) { done({op: 'remove', target: 'at:' + (p.pos.x < 40 ? 'left' : p.pos.x > 60 ? 'right' : p.pos.y < 40 ? 'above' : p.pos.y > 60 ? 'below' : 'middle')}, p.end); continue; } }
+      const g = !m[1] && target(i + 1); if (g && !(['من','عن'].includes(t[g.end]) && !AR_ALL.has(t[g.end + 1])) && !/ك$|كم$/.test(t[g.end] || '')) { done({op: 'remove', target: g.target}, g.end); continue; }
     }
-    if ((m = AR_SCALE.exec(w))) {
-      const scale = w[0] === 'ك' ? 1.4 : .7, g = m[2] ? {target: 'last', end: i + 1} : target(i + 1);
-      if (g) { push({op: 'style', target: g.target, scale}, g.end); continue; }
+    if ((m = AR_SCALE.exec(w)) && free) {
+      const g = m[2] ? {target: 'last', end: i + 1} : target(i + 1);
+      if (g && t[g.end] !== 'في') { const a = much(g.end); if (!rest(a[2]) || t[a[2]][0] === 'و') { done({op: 'style', target: g.target, scale: a[w[0] === 'ك' ? 0 : 1]}, a[2]); continue; } }
     }
-    if ((m = AR_MOVE.exec(w))) {
-      const g = m[1] ? {target: 'last', end: i + 1} : target(i + 1), p = g && spot(g.end);
-      if (p) { push({op: 'move', target: g.target, pos: p.pos}, p.end); continue; }
+    if ((m = AR_MOVE.exec(w)) && free) {
+      const g = m[1] ? {target: 'last', end: i + 1} : target(i + 1), q = g && beside(g.end), p = q || (g && spot(g.end)) || (g && m[1] && !rest(i + 1) && /^(ارفع|نزل)/.test(w) && {pos: {x: 50, y: w[0] === 'ا' ? 24 : 76}, end: i + 1});
+      if (p) { done({op: 'move', target: g.target, ...(q ? {near: q.near} : {pos: p.pos})}, p.end); continue; }
     }
-    if ((m = AR_SET.exec(w))) {
-      if (!m[1] && AR_BG.has(next)) { const l = look(i + 2); if (l && l.color) { push({op: 'bg', target: 'bg', color: l.color}, l.end); continue; } }
-      const g = m[1] ? {target: 'last', end: i + 1} : /^ال/.test(next || '') ? target(i + 1) : null;
+    // بدل التفاحة بموزة
+    if ((m = /^(?:بدل|بدلي|استبدل|استبدلي|غير|غيري|حول|حولي)(ها|ه|هم)?$/.exec(w)) && free) {
+      const g = m[1] ? {target: 'last', end: i + 1} : target(i + 1);
       if (g) {
-        const l = look(g.end); if (l) { const {end, ...c} = l; push({op: 'style', target: g.target, ...c}, end); continue; }
-        const p = spot(g.end); if (p) { push({op: 'move', target: g.target, pos: p.pos}, p.end); continue; }
+        let j = g.end, keep = t[j]; if (['الي','ل','ب'].includes(keep)) j++; else if (/^[بل]..+/.test(keep || '') && !dict.has(keep)) t[j] = keep.slice(1); else j = -1;
+        const n = j > 0 && !look(j) && thing(j); if (n) { const {count, size, op, ...c} = n.cmd; done({op: 'swap', target: g.target, ...c}, n.end); continue; }
+        if (j > 0 && keep) t[g.end] = keep;
+      }
+    }
+    if ((m = AR_SET.exec(w)) && (free || AR_BG.has(next))) {
+      let j = i + 1; if (['لون','اللون'].includes(t[j])) j++; else if (!m[1] && ['لونها','لونه'].includes(t[j])) { const l = look(j + 1); if (l && l.color) { const {end, ...c} = l; done({op: 'style', target: 'last', ...c}, end); continue; } }
+      if (!m[1] && AR_BG.has(t[j])) { const l = look(j + 1); if (l && l.color) { done({op: 'bg', target: 'bg', color: l.color}, l.end); continue; } }
+      const g = m[1] ? {target: 'last', end: i + 1} : /^ال/.test(t[j] || '') ? target(j) : null;
+      if (g) {
+        const l = look(g.end); if (l) { const {end, ...c} = l; done({op: 'style', target: g.target, ...c}, end); continue; }
+        const q = beside(g.end), p = q || spot(g.end); if (p && (m[1] || p.end >= t.length || !/ك$/.test(t[p.end]))) { done({op: 'move', target: g.target, ...(q ? {near: q.near} : {pos: p.pos})}, p.end); continue; }
       }
     }
     if (/^هال../.test(next || '') && AR_DRAW.has(w)) { const keep = t[i + 1]; t[i + 1] = keep.slice(1); if (!named(i + 1)) t[i + 1] = keep; }   // شوفوا هالأسد
-    const r = AR_DRAW.has(w) || (w === 'نشوف' && AR_LETS.has(t[i - 1])) ? thing(i + 1) : AR_THIS.has(w) ? thing(['هو','هي'].includes(next) ? i + 2 : i + 1, false) : null;
-    if (r) {
-      push(r.cmd, r.end);
-      // تفاحة وموزة
-      while (t[i] && t[i][0] === 'و' && t[i].length > 2 && !dict.has(t[i])) { const keep = t[i]; t[i] = keep.slice(1); const more = thing(i, false); if (!more) { t[i] = keep; break; } out[out.length - 1].open = false; push(more.cmd, more.end); }
-      continue;
-    }
+    // "حط جنبها موزة": the place comes first
+    if (AR_DRAW.has(w) && !AR_LOOK.has(w)) { const q = beside(i + 1), r = q && thing(q.end); if (r && !r.cmd.pos && !r.cmd.near) { r.cmd.near = q.near; add(r); continue; } }
+    let r = null, from = i + 1, strict = false;
+    const wish = AR_WISH.has(w) && !AR_NOT.has(t[i - 1]), see = j => (t[j] === 'ان' ? j + 1 : j), S = /^(?:نشوف|اشوف|نشاهد|اشاهد|نري|اري)$/;
+    if (/^ل(?:نشاهد|نري|نشوف)$/.test(w)) r = thing(i + 1);
+    else if ((wish || AR_LETS.has(w)) && S.test(t[see(from)] || '')) r = thing(see(from) + 1);
+    else if (wish && ['صوره','رسمه'].includes(next)) r = thing(i + 1);
+    else if (AR_ASK.has(w) && [t[i - 1], t[i - 2]].some(x => AR_MAY.has(x))) r = thing(i + 1);
+    else if (AR_DRAW.has(w)) {
+      r = thing(i + 1); strict = AR_LOOK.has(w);
+      if (r && /^ال/.test(t[r.from]) && !strict && ((AR_PAST.has(w) && (!free || !over(r.end) || (r.end < t.length && !AR_AFTER.has(t[r.end]) && !verb(t[r.end].slice(1))))) || (/وا$/.test(w) && !/^(?:اعرض|ارسم)/.test(w)))) r = null;     // "طلعوا الكتب" is said to the listeners
+    } else if (AR_THIS.has(w)) { const is = ['هو','هي'].includes(next); r = thing(is ? i + 2 : i + 1, is ? undefined : false); strict = is || AR_HAVE.has(w); }
+    if (r && (AR_DRAW.has(w) && !strict && !AR_PAST.has(w) ? t[i - 1] !== 'لا' && !/^ل.*(?:ك|كم)$/.test(t[r.end] || '') : shown(r, strict))) { if (strict || PEOPLE.has(r.cmd.picture)) r.cmd.weak = true; add(r); continue; }
     i++;
   }
   return out;
@@ -307,7 +425,7 @@ function parse(text, dict) {
   dict = dict || new Map();
   if (/[\u0600-\u06ff]/.test(text)) return parseAr(text, dict);
   const out = parseEn(text, dict), own = n => SHAPES[n] || dict.get(n) || n;
-  for (const c of out) { if (c.picture) c.picture = dict.get(c.picture); if (c.target) c.target = own(c.target); delete c.noun; }
+  for (const c of out) { if (c.picture) c.picture = dict.get(c.picture); if (c.target) c.target = own(c.target); if (c.near) c.near.of = own(c.near.of); delete c.noun; }
   return out;
 }
 function dictionary(pictures) {             // [[english|names, svg, arabic|names]]
@@ -401,7 +519,7 @@ const re = p => new RegExp('(?:^| )(?:[وف] ?)?(?:' + fold(p) + ')(?= |$)', 'g'
 const SAID = '(?:قلته|قلت|قلتها|قلناه|قلنا|أقوله|أقول|بقوله|بقول|راح أقوله|سأقوله|ذكرته)', THISONE = '(?:هالشي|هالشيء|هذا الشي|هذا الشيء|هالكلام|هذا الكلام|هالنقطة|هذي النقطة|هذه النقطة|هالجملة|هذي الجملة|هذه الجملة|هذي|هذه)';
 const CUES = [
   ['point', re(`(?:ركز|ركزي|ركزوا|ركزو|انتبه|انتبهي|انتبهوا|انتبهو|خلوا بالكم|خلو بالكم|ديروا بالكم|ديرو بالكم|اسمعوا|اسمعو|تركزون|تنتبهون)(?: معي| معاي| زين)*(?: على| ل| من| في)? (?:(?:اللي|الي|لي|ما|الذي) ${SAID}|للي ${SAID}|${THISONE})`)],
-  ['point', re('(?:(?:خلني|خليني|خلوني|دعوني|دعني|راح|سوف) )?(?:أعيد|أعيدها|أكرر|أكررها|نعيد|نكرر|بعيد|بعيدها|بكرر|بكررها)(?: وأكرر| وأكررها| وبكرر| ونكرر| لكم| عليكم| مرة ثانية| مرة أخرى| مرة ثالثة| وأقول| الكلام| كلامي)*')],
+  ['point', re('(?:(?:خلني|خليني|خلوني|دعوني|دعني|راح|سوف) )?(?:أعيد|أعيدها|أكرر|أكررها|نعيد|نكرر|بعيد(?= لكم| عليكم| الكلام| كلامي| وأ| مرة)|بعيدها|بكرر|بكررها)(?: وأكرر| وأكررها| وبكرر| ونكرر| لكم| عليكم| مرة ثانية| مرة أخرى| مرة ثالثة| وأقول| الكلام| كلامي)*')],
   ['point', re('أقولها(?: لكم)?(?: مرة ثانية| مرة أخرى| وأكررها)+|أقول(?: لكم)?(?: مرة ثانية| مرة أخرى)')],
   ['point', re('(?:مثل ما|زي ما|كما|مثلما|شلون ما|على ما) (?:قلت|قلنا|ذكرت|ذكرنا)(?: لكم| قبل| قبل شوي| سابقا| من قبل)*')],
   ['point', re(`(?:حطوها|خلوها|حطوا|حطو|خلوا|خلو)(?: ${THISONE})? (?:في |ب)?(?:بالكم|راسكم|رأسكم)|(?:احفظوا|احفظو|اكتبوا|اكتبو|سجلوا|سجلو|لا تنسوا|لا تنسون)(?: عندكم)? ${THISONE}`)],
@@ -446,11 +564,11 @@ function moments(text) {
   const out = []; for (const h of hits) { const p = out[out.length - 1]; if (p && h.from < p.to) continue; if (p && p.type === 'question' && h.type === 'number') continue; out.push(h); }
   const CAP = {point: 12, title: 8, question: 16, quote: 24, item: 9, compare: 9};
   out.forEach((h, i) => {
-    if (!CAP[h.type]) return; let a = h.to; const end = out[i + 1] ? out[i + 1].from : raw.length; while (a < end && LEAD.has(t[a])) a++;
+    if (!CAP[h.type]) return; if (h.type === 'question' && t[h.to] === 'عن') { h.skip = true; return; } let a = h.to; const end = out[i + 1] ? out[i + 1].from : raw.length; while (a < end && LEAD.has(t[a])) a++;
     h.end = Math.min(end, a + CAP[h.type]); h.body = tidy(raw.slice(a, h.end));
     if (h.type === 'compare') { const r = raw.slice(a, h.end), f = t.slice(a, h.end), k = f.findIndex((w, j) => j > 0 && (w === 'and' || w === 'و' || (/^و./.test(w) && w.length > 3))); h.sides = k < 0 ? [] : [tidy(r.slice(0, k)), tidy([f[k] === 'and' || f[k] === 'و' ? '' : r[k].slice(1), ...r.slice(k + 1, k + 4)])]; }
   });
-  return out;
+  return out.filter(h => !h.skip);
 }
 const tidy = a => a.filter(Boolean).join(' ').replace(/^[،,.:؛\s]+|[،,.:؛\s]+$/g, '');
 // Is this a sentence he has already said? Same main words, in any order.

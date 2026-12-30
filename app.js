@@ -1,6 +1,6 @@
 // Screens, microphone, stage and saving. The language rules are in talk.js and the file readers in pptx.js.
 {
-const VERSION = 'v7';
+const VERSION = 'v8';
 const LINK = '';
 const $ = id => document.getElementById(id);
 const W = {
@@ -15,7 +15,7 @@ const W = {
     about:'يعمل الميكروفون في متصفح Google Chrome على الكمبيوتر ويحتاج إلى الإنترنت. يحوّل المتصفح الصوت إلى نص عبر خدمته. ملفاتك وصورك تبقى في هذا المتصفح. الرسوم:',
     start:'ابدأ الاستماع', stop:'يستمع', undo:'تراجع', q:'؟', num:'ar-u-nu-latn', sum:'الخلاصة', time:'انتهى الوقت', noPts:'لا توجد نقاط بعد. قل «ركزوا على اللي قلته» ثم الفكرة.', picsOff:'الصور متوقفة', fxL:'إظهار المؤثرات (الأفكار المعادة، النقاط، الأسئلة…)', clear:'مسح', prev:'السابق', next:'التالي', more:'المزيد', full:'ملء الشاشة', close:'إغلاق',
     typeI:'الكتابة بدلاً من الكلام', typeL:'اكتب ما تريد قوله ثم اضغط Enter', hearL:'لغة الكلام', followL:'تتبّع الكلام', fAny:'الانتقال إلى أي شريحة', fNext:'الشريحة التالية فقط', fOff:'بدون (الأزرار والأوامر فقط)', spotL:'إبراز النقطة التي أتكلم عنها', picsL:'إظهار الصور والأشكال (مفتاح P)', capL:'إظهار الكلمات (مفتاح W)', canSay:'يمكنك أن تقول',
-    say:['ركزوا على اللي قلته: الصلاة واجب','أولاً الصبر، ثانياً العمل','عندي لكم سؤال: ما أهم شيء؟','معكم عشر ثواني','الفرق بين النجاح والفشل','نجح 80% من الطلاب','قال الشاعر…','خلونا نلخص','ألف مبروك','هذه تفاحة','وقف الصور / شغل الصور','وقف الكلمات / رجع الكلمات','تراجع / امسح الشاشة'], sayDeck:['الشريحة التالية','اذهب إلى الشريحة الثالثة'], tryIt:['وركزوا على اللي قلته الصلاة واجب','أولاً الصبر ثانياً العمل ثالثاً الدعاء','عندي لكم سؤال ما أهم شيء في الحياة','معكم عشر ثواني','الفرق بين النجاح والفشل','نجح 80% من الطلاب','خلونا نلخص','ألف مبروك','هذه تفاحة','امسح الشاشة'],
+    say:['ركزوا على اللي قلته: الصلاة واجب','أولاً الصبر، ثانياً العمل','عندي لكم سؤال: ما أهم شيء؟','معكم عشر ثواني','الفرق بين النجاح والفشل','نجح 80% من الطلاب','قال الشاعر…','خلونا نلخص','ألف مبروك','هذه تفاحة','حط سيارة جنب الشجرة','لا، الأحمر / كبرها شوي','وقف الصور / شغل الصور','وقف الكلمات / رجع الكلمات','تراجع / امسح الشاشة'], sayDeck:['الشريحة التالية','اذهب إلى الشريحة الثالثة'], tryIt:['وركزوا على اللي قلته الصلاة واجب','أولاً الصبر ثانياً العمل ثالثاً الدعاء','عندي لكم سؤال ما أهم شيء في الحياة','معكم عشر ثواني','الفرق بين النجاح والفشل','نجح 80% من الطلاب','خلونا نلخص','ألف مبروك','هذه تفاحة','امسح الشاشة'],
     blocked:'الميكروفون لا يعمل هنا', wAsk:'اضغط «السماح» عندما يطلب المتصفح استخدام الميكروفون. يظهر الطلب أعلى الصفحة بجانب العنوان.', wQuiet:n=>`لا يصل أي صوت من ${n || 'الميكروفون الافتراضي'}. تأكد أنه يعمل وغير مكتوم، ثم أغلق هذه الشاشة واضغط «فحص الميكروفون».`, wWords:l=>`أسمع صوتاً لكن لا تصلني كلمات. أنا أستمع إلى ${l}. إذا كنت تتكلم بلغة أخرى فغيّرها من «المزيد».`, wNet:'هذا المتصفح لا يستطيع تحويل الكلام إلى نص. افتح الصفحة في Google Chrome.', ar:'العربية', en:'الإنجليزية', copy:'نسخ الرابط', copied:'تم النسخ',
     idle:'اضغط «ابدأ الاستماع» ثم تكلّم', idleTalk:'أنا أسمعك', noMic:'لا يمكن استخدام الميكروفون هنا. افتح الصفحة في Google Chrome على الكمبيوتر واسمح بالميكروفون. ويمكنك الكتابة من «المزيد».', noDev:'لم أجد ميكروفوناً. وصّله واختره في إعدادات الصوت، ثم حاول مرة أخرى.', noNet:'انقطع التعرّف على الكلام. تأكد من الإنترنت، سأحاول مرة أخرى.', noLang:'هذا المتصفح لا يدعم هذه اللغة.', bad:'تعذّر فتح هذا الملف.', old:'هذا ملف بوربوينت قديم (.ppt). احفظه بصيغة .pptx ثم اختره.', lib:'تعذّر تحميل قارئ الملفات. تأكد من الإنترنت وحاول مرة أخرى.', savedNo:'لا يستطيع هذا المتصفح حفظ الملف، فأبقِ الصفحة مفتوحة.'},
   en: {title:'Voice presentation', install:'Install', prepH:'Set up before the talk (optional)', extraH:'More options', textH:'Verses, hadith and texts', textP:'Type or paste the text exactly as it should appear, or add a picture of it. Check it carefully: it is shown as it is and never corrected.', textQ:'It appears when you say its name, such as “verse patience”, or when you start reading it. If I’m not sure which one you mean, nothing appears. While you read, the words I hear stay off the screen, so a misheard verse or hadith is never shown.', textB:'Add a text', textI:'Add a picture of a text', textN:'Name, such as: verse patience', textW:'The text as it will appear', textS:'The first words of the text in the picture, so I can recognise it (not shown on screen)', textTwo:'Another text has the same name, so neither will appear when you say it.', textNone:'Type the text first.', textL:'If you recite something you did not prepare, the words come back after you have been silent for:', waits:['10 seconds','20 seconds','40 seconds','Only when I say “show the words”'], capOff:'Words hidden', shift:n=>`Shift + ${n}`, other:'العربية', demoH:'Try the commands', slidesH:'Slides and cue words', lookH:'How the words look', sizeL:'Font size', inkL:'Font color', paperL:'Background color', sizes:['Small','Medium','Large','Very large'], sample:'The most important thing is patience', boldH:'Important words', boldP:'These words turn bold and larger when you say them. Add or remove words, with commas between them.', boldR:'Restore the original list', colors:{'#ffffff':'White','#111111':'Black','#c8102e':'Red','#ffd23f':'Yellow','#1c3f94':'Blue','#14532d':'Green'},
@@ -29,7 +29,7 @@ const W = {
     about:'The microphone works in Google Chrome on a computer and needs the Internet. The browser turns speech into text through its own online service. Your files and pictures stay in this browser. Drawings:',
     start:'Start listening', stop:'Listening', undo:'Undo', q:'?', num:'en', sum:'Summary', time:'Time’s up', noPts:'No points yet. Say “focus on what I said”, then the idea.', picsOff:'Pictures off', fxL:'Show effects (repeated ideas, points, questions…)', clear:'Clear', prev:'Back', next:'Next', more:'More', full:'Full screen', close:'Close',
     typeI:'Type instead', typeL:'Type what you would say, then press Enter', hearL:'Spoken language', followL:'Follow my speech', fAny:'Move to any slide', fNext:'Next slide only', fOff:'Off (buttons and commands only)', spotL:'Highlight the point I am on', picsL:'Show pictures and shapes (P key)', capL:'Show my words (W key)', canSay:'You can say',
-    say:['Focus on what I said: never give up','First of all patience, secondly work','I have a question: what matters most?','You have ten seconds','The difference between success and failure','80% of students passed','As the saying goes…','Let’s recap','Congratulations',"Here's an apple",'Pictures off / Pictures on','Hide the words / Show the words','Undo / Clear the screen'], sayDeck:['Next slide','Go to slide three'], tryIt:['Focus on what I said never give up','First of all patience secondly work thirdly hope','I have a question what matters most in life','You have ten seconds','The difference between success and failure','80% of students passed','Let’s recap','Congratulations',"Here's an apple",'Clear the screen'],
+    say:['Focus on what I said: never give up','First of all patience, secondly work','I have a question: what matters most?','You have ten seconds','The difference between success and failure','80% of students passed','As the saying goes…','Let’s recap','Congratulations',"Here's an apple",'Put a car next to the tree','No, the red one / Make it a bit bigger','Pictures off / Pictures on','Hide the words / Show the words','Undo / Clear the screen'], sayDeck:['Next slide','Go to slide three'], tryIt:['Focus on what I said never give up','First of all patience secondly work thirdly hope','I have a question what matters most in life','You have ten seconds','The difference between success and failure','80% of students passed','Let’s recap','Congratulations',"Here's an apple",'Clear the screen'],
     blocked:'The microphone doesn’t work here', wAsk:'Choose “Allow” when the browser asks to use the microphone. The question appears at the top, near the address.', wQuiet:n=>`No sound is arriving from ${n || 'the default microphone'}. Check that it is on and not muted, then close this screen and press “Check the microphone”.`, wWords:l=>`I can hear sound, but no words are coming back. I’m listening for ${l}. If you’re speaking another language, change it under More.`, wNet:'This browser can’t turn speech into text. Open the page in Google Chrome.', ar:'Arabic', en:'English', copy:'Copy the link', copied:'Copied',
     idle:'Press “Start listening”, then speak', idleTalk:'I can hear you', noMic:'The microphone can’t be used here. Open this page in Google Chrome on a computer and allow the microphone. You can also type, under More.', noDev:'No microphone was found. Plug it in, choose it in the sound settings, and try again.', noNet:'Speech recognition was interrupted. Check the Internet. I’ll keep trying.', noLang:'This browser does not support that language.', bad:'This file could not be opened.', old:'This is an old PowerPoint file (.ppt). Save it as .pptx, then choose it again.', lib:'The file reader could not load. Check the Internet and try again.', savedNo:'This browser can’t save the file, so keep the page open.'}
 };
@@ -71,9 +71,26 @@ function drawing(o) {
 class Board {
   constructor(el, changed) { this.el = el; this.changed = changed || (() => {}); this.groups = []; this.bg = null; this.past = []; this.n = 0; this.nodes = new Map(); new ResizeObserver(() => this.draw()).observe(el); }
   keep(extra) { this.past.push({groups: this.groups.map(g => ({...g})), bg: this.bg, ...extra}); if (this.past.length > 60) this.past.shift(); }
-  find(t) { return t === 'last' ? this.groups[this.groups.length - 1] : [...this.groups].reverse().find(g => g.shape === t || g.picture === t); }
-  add(c) { const g = {id: ++this.n, picture: c.picture, shape: c.shape, color: c.color, size: c.size || 1, count: c.count || 1, pos: c.pos}; this.groups.push(g); while (this.groups.length > 1 && this.groups.reduce((a, x) => a + x.count, 0) > 24) this.groups.shift(); this.draw(); return g.id; }
-  update(id, c) { const g = this.groups.find(x => x.id === id); if (g) { Object.assign(g, {picture: c.picture, shape: c.shape, color: c.color, size: c.size || 1, count: c.count || 1, pos: c.pos}); this.draw(); } }
+  find(t) { if (/^at:/.test(t)) {                     // "اللي على اليمين": the one furthest to that side
+      const k = t.slice(3), far = g => { const p = this.spot(g); return k === 'left' ? 50 - p.x : k === 'right' ? p.x - 50 : k === 'above' ? 50 - p.y : k === 'below' ? p.y - 50 : -Math.hypot(p.x - 50, p.y - 50); }, r = this.groups.map(g => ({g, d: far(g)})).sort((a, b) => b.d - a.d);
+      return r[0] && (k === 'middle' ? r[0].d > -20 : r[0].d > 8 || (r[1] && r[0].d - r[r.length - 1].d > 8)) ? r[0].g : undefined;
+    }
+    return t === 'last' ? this.groups[this.groups.length - 1] : [...this.groups].reverse().find(g => g.shape === t || g.picture === t); }
+  spot(g) { if (g.pos) return g.pos; const n = this.nodes.get(g.id + ':0'), w = this.el.clientWidth, h = this.el.clientHeight; return n && w && h ? {x: parseFloat(n.style.left) / w * 100, y: parseFloat(n.style.top) / h * 100} : {x: 50, y: 50}; }
+  // Beside, above or below another thing. That thing keeps its place, or makes room if there is none.
+  by(near, size = 1, self) {
+    const g = this.find(near.of) === self ? null : this.find(near.of); if (!g) return null; for (const x of this.groups) if (!x.pos) x.pos = this.spot(x);
+    const w = this.el.clientWidth || 16, h = this.el.clientHeight || 9, d = Math.min(w, h) * .48 * (size + g.size) / 2, dx = d / w * 100, dy = d / h * 100, p = g.pos = {...g.pos}, side = near.side === 'beside' ? (p.x > 50 ? 'left' : 'right') : near.side;
+    if (this.groups.filter(x => x !== self).length === 1 && Math.hypot(p.x - 50, p.y - 50) < 5) { if (side === 'right') p.x -= dx / 2; if (side === 'left') p.x += dx / 2; if (side === 'below') p.y -= dy / 2; if (side === 'above') p.y += dy / 2; }   // a pair stands in the middle
+    if (side === 'right') { p.x = Math.min(p.x, 90 - dx); return {x: p.x + dx, y: p.y}; } if (side === 'left') { p.x = Math.max(p.x, 10 + dx); return {x: p.x - dx, y: p.y}; }
+    if (side === 'below') { p.y = Math.min(p.y, 78 - dy); return {x: p.x, y: p.y + dy}; } p.y = Math.max(p.y, 22 + dy); return {x: p.x, y: p.y - dy};
+  }
+  free() {                                  // an empty place, once things have places of their own
+    const used = this.groups.map(g => this.spot(g)); let best = null, far = -1; for (const y of [50, 24, 76]) for (const x of [50, 20, 80]) { const d = Math.min(...used.map(u => Math.hypot(u.x - x, (u.y - y) * .6))); if (d > far + 4) { far = d; best = {x, y}; } } return best;
+  }
+  add(c) { if (c.near) c = {...c, pos: this.by(c.near, c.size) || c.pos}; else if (!c.pos && this.groups.length && this.groups.every(g => g.pos)) c = {...c, pos: this.free()};
+    const g = {id: ++this.n, picture: c.picture, shape: c.shape, color: c.color, size: c.size || 1, count: c.count || 1, pos: c.pos}; this.groups.push(g); while (this.groups.length > 1 && this.groups.reduce((a, x) => a + x.count, 0) > 24) this.groups.shift(); this.draw(); return g.id; }
+  update(id, c) { const g = this.groups.find(x => x.id === id); if (g) { Object.assign(g, {picture: c.picture, shape: c.shape, color: c.color, size: c.size || 1, count: c.count || 1, pos: c.near ? this.by(c.near, c.size, g) || g.pos : c.pos || (g.pos && this.groups.length > 1 ? g.pos : undefined)}); this.draw(); } }
   drop(id) { this.groups = this.groups.filter(g => g.id !== id); this.draw(); }
   clear() { this.groups = []; this.bg = null; this.draw(); }
   undo() { const p = this.past.pop(); if (!p) return null; this.groups = p.groups; this.bg = p.bg; this.draw(); return p; }
@@ -83,7 +100,8 @@ class Board {
     const g = this.find(c.target); if (!g) return false;
     this.keep(); const i = this.groups.indexOf(g), n = this.groups[i] = {...g};
     if (c.op === 'remove') this.groups.splice(i, 1);
-    if (c.op === 'move') n.pos = c.pos;
+    if (c.op === 'move') n.pos = c.near ? this.by(c.near, g.size, n) || n.pos : c.pos;
+    if (c.op === 'swap') { n.picture = c.picture; n.shape = c.shape; n.color = c.color || (c.shape ? n.color : undefined); }
     if (c.op === 'style') { if (c.color) n.color = c.color; if (c.size) n.size = c.size; if (c.scale) n.size = Math.min(4, Math.max(.2, n.size * c.scale)); }
     this.draw(); return true;
   }
@@ -193,6 +211,7 @@ function spotlight(p) {
 function wipe() { show_.s.clear(); stage.apply({op: 'clear'}); }
 function undo() { if (show_.s.hide()) return true; const p = stage.undo(); if (p && p.slide != null && mode === 'deck') show(p.slide, 'undo'); return !!p; }
 
+let acted = -1e9;
 function run(c) {                            // returns the group's id when something was added
   if (c.op === 'undo') { undo(); return; }
   if (c.op === 'clear') { wipe(); return; }
@@ -203,6 +222,12 @@ function run(c) {                            // returns the group's id when some
     if (to >= 0 && to < deck.slides.length) show(to); return;
   }
   if (!$('pics').checked) return;
+  // "لا، الأحمر" and "بعد وحدة" mean something only right after a picture came or changed
+  const now = performance.now(), last = stage.find('last');
+  if (c.op === 'fix') { if (!last || now - acted > 12000) return; const {op, ...x} = c; c = {...x, target: 'last', op: c.picture || c.shape ? 'swap' : c.pos ? 'move' : 'style'}; }
+  if (c.op === 'again') { if (!last || now - acted > 20000) return; c = {op: 'add', picture: last.picture, shape: last.shape, color: last.color, size: last.size}; }
+  if (c.op === 'move' && !stage.find(c.target)) { if (c.target === 'last') return; const shape = Object.values(Talk.SHAPES).includes(c.target); c = {op: 'add', [shape ? 'shape' : 'picture']: c.target, pos: c.pos, near: c.near}; }   // "ضع القلب بجانب النجمة" when there is no heart yet
+  acted = now;
   if (c.op === 'add' && instant[c.picture] && performance.now() - instant[c.picture] < 7000) { const g = stage.find(c.picture); if (g && (c.pos || c.size || c.count > 1)) stage.update(g.id, {...c, pos: c.pos || g.pos}); return; }   // his recorded word has already shown it
   if (c.op === 'add') { show_.s.hide(); stage.keep(); return stage.add(c); }
   stage.apply(c);
@@ -225,14 +250,15 @@ function heard(key, text, final, settled) {
   const free = p.shown ? (kept.before + ' ' + show_.hear(key + '~', kept.after, final)).trim() : show_.hear(key, p.visible, final);
   if (final && p.shown && !kept.show) show_.s.drop('text' + p.shown);      // it turned out to be something else
   for (const c of Talk.parse(free, dict)) {
-    const {open, ...cmd} = c, name = cmd.op + ':' + (cmd.picture || cmd.shape || cmd.target || cmd.to || ''), sig = name + '#' + (seen[name] = (seen[name] || 0) + 1), body = JSON.stringify(cmd); now.add(sig);
-    if (open && !final && !settled) { clearTimeout(timer); timer = setTimeout(() => { if (pieces[key] === p && !p.final) heard(key, text, false, true); }, 550); if (!p.done.has(sig)) continue; }
+    const {open, weak, ...cmd} = c, name = cmd.op + ':' + (cmd.picture || cmd.shape || cmd.target || cmd.to || ''), sig = name + '#' + (seen[name] = (seen[name] || 0) + 1), body = JSON.stringify(cmd); now.add(sig);
+    if (open && !final && !settled) { clearTimeout(timer); timer = setTimeout(() => { if (pieces[key] === p && !p.final) heard(key, text, false, true); }, weak ? 1200 : 550);     // "عندي سيارة" may still go on
+      if (!p.done.has(sig)) continue; }
     const old = p.done.get(sig);
-    if (!old) p.done.set(sig, {body, id: run(cmd)});
+    if (!old) p.done.set(sig, {body, t: performance.now(), id: run(cmd)});
     else if (cmd.op === 'add' && old.body !== body) { old.body = body; if (old.id) stage.update(old.id, cmd); }
   }
   // "a pine" that became "a pineapple": take the wrong one away again
-  if (final) for (const [sig, d] of p.done) if (d.id && !now.has(sig)) stage.drop(d.id);
+  if (final) for (const [sig, d] of p.done) if (d.id && !now.has(sig) && performance.now() - d.t < 2500) stage.drop(d.id);
   p.final = final;
 
   if (mode === 'deck') {
